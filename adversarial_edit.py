@@ -102,7 +102,7 @@ def edit_chapter(ch_num):
     if not ch_path.exists():
         print(f"  ERROR: {ch_path.name} not found")
         return None, 0
-    text = ch_path.read_text()
+    text = ch_path.read_text(encoding="utf-8")
     word_count = len(text.split())
 
     prompt = EDIT_PROMPT.format(chapter_text=text, word_count=word_count)

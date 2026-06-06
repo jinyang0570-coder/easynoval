@@ -13,14 +13,14 @@ def main():
             print(f"ERROR: {f} not found")
             sys.exit(1)
 
-    seed = (BASE_DIR / "seed.txt").read_text()
-    world = (BASE_DIR / "world.md").read_text()
-    characters = (BASE_DIR / "characters.md").read_text()
-    mystery = (BASE_DIR / "MYSTERY.md").read_text()
-    craft = (BASE_DIR / "CRAFT.md").read_text()
+    seed = (BASE_DIR / "seed.txt").read_text(encoding="utf-8")
+    world = (BASE_DIR / "world.md").read_text(encoding="utf-8")
+    characters = (BASE_DIR / "characters.md").read_text(encoding="utf-8")
+    mystery = (BASE_DIR / "MYSTERY.md").read_text(encoding="utf-8")
+    craft = (BASE_DIR / "CRAFT.md").read_text(encoding="utf-8")
 
     # Voice Part 2 only
-    voice = (BASE_DIR / "voice.md").read_text() if (BASE_DIR / "voice.md").exists() else ""
+    voice = (BASE_DIR / "voice.md").read_text(encoding="utf-8") if (BASE_DIR / "voice.md").exists() else ""
     voice_part2 = voice
     if voice:
         voice_lines = voice.split('\n')
@@ -78,12 +78,21 @@ Include at LEAST 15 threads.
 """
 
     print("Calling writer model...", file=sys.stderr)
-    result = call_writer(prompt, max_tokens=16000, temperature=0.5,
+    result = call_writer(prompt, max_tokens=4000, temperature=0.5,
                          system="You are a novel architect with deep knowledge of Save the Cat beats, "
                                  "Sanderson's plotting principles, Dan Harmon's Story Circle. "
                                  "You build outlines that an author can draft from without inventing structure "
                                  "on the fly. You never use AI slop words.")
     print(result)
+    
+    # Save to temp file for gen_outline_part2.py
+    tmp_path = Path("/tmp/outline_output.md")
+    try:
+        tmp_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path.write_text(result, encoding="utf-8")
+    except Exception:
+        # Fallback: save to project dir
+        (BASE_DIR / ".outline_part1.md").write_text(result, encoding="utf-8")
 
 
 if __name__ == "__main__":

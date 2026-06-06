@@ -21,12 +21,12 @@ STYLE_FILE = ART_DIR / "visual_style.json"
 
 
 def cmd_style():
-    world = (BASE_DIR / "world.md").read_text()[:5000] if (BASE_DIR / "world.md").exists() else ""
-    voice = (BASE_DIR / "voice.md").read_text()[:3000] if (BASE_DIR / "voice.md").exists() else ""
+    world = (BASE_DIR / "world.md").read_text(encoding="utf-8")[:5000] if (BASE_DIR / "world.md").exists() else ""
+    voice = (BASE_DIR / "voice.md").read_text(encoding="utf-8")[:3000] if (BASE_DIR / "voice.md").exists() else ""
     title = "Unknown"
     outline = BASE_DIR / "outline.md"
     if outline.exists():
-        title = outline.read_text().split("\n")[0].lstrip("# ").strip()
+        title = outline.read_text(encoding="utf-8").split("\n")[0].lstrip("# ").strip()
 
     prompt = f"""You are an art director designing the visual identity for a fantasy novel.
 
@@ -60,7 +60,7 @@ Define a VISUAL STYLE for all art in this novel. Output valid JSON:
     ART_DIR.mkdir(parents=True, exist_ok=True)
     try:
         style = json.loads(result)
-        STYLE_FILE.write_text(json.dumps(style, indent=2))
+        STYLE_FILE.write_text(json.dumps(style, indent=2, encoding="utf-8"))
         print(f"Visual style saved to {STYLE_FILE}")
         print(json.dumps(style, indent=2))
     except json.JSONDecodeError:
@@ -77,7 +77,7 @@ def cmd_cover():
         print("ERROR: Run 'python gen_art.py style' first.")
         sys.exit(1)
 
-    style = json.loads(STYLE_FILE.read_text())
+    style = json.loads(STYLE_FILE.read_text(encoding="utf-8"))
     print(f"Cover generation would use fal.ai with style: {style['art_style']}")
     print("(fal.ai integration requires FAL_KEY and the fal-client library)")
 
@@ -87,7 +87,7 @@ def cmd_chapters():
         print("ERROR: Run 'python gen_art.py style' first.")
         sys.exit(1)
 
-    style = json.loads(STYLE_FILE.read_text())
+    style = json.loads(STYLE_FILE.read_text(encoding="utf-8"))
     print(f"Chapter ornament generation would use fal.ai with style: {style['art_style']}")
 
 

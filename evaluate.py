@@ -215,7 +215,7 @@ def slop_score(text):
 
 def load_file(path):
     try:
-        return Path(path).read_text()
+        return Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
         return ""
 
@@ -238,7 +238,7 @@ def load_all_chapters():
     chapters = {}
     for f in sorted(glob.glob(str(CHAPTERS_DIR / "ch_*.md"))):
         num = int(re.search(r'ch_(\d+)', f).group(1))
-        chapters[num] = Path(f).read_text()
+        chapters[num] = Path(f).read_text(encoding="utf-8")
     return chapters
 
 
@@ -336,7 +336,7 @@ Respond with JSON only:
 def evaluate_foundation():
     layers = load_layer_files()
     prompt = FOUNDATION_PROMPT.format(**layers)
-    raw = call_judge(prompt, max_tokens=16000,
+    raw = call_judge(prompt, max_tokens=4000,
                      system="You are a literary critic and novel editor. "
                             "You evaluate fiction with precision. Always respond with valid JSON. "
                             "No markdown fences, no preamble -- just the JSON object.")

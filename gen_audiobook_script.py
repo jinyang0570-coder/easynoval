@@ -54,7 +54,7 @@ def parse_chapter(ch_num):
         print(f"  ERROR: chapter {ch_num} not found")
         return None
 
-    text = ch_path.read_text()
+    text = ch_path.read_text(encoding="utf-8")
     wc = len(text.split())
     title = text.split('\n')[0].lstrip('# ').strip()
 
@@ -86,7 +86,7 @@ def parse_chapter(ch_num):
 
     out_path = BASE_DIR / "edit_logs" / f"ch{ch_num:02d}_script.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False))
+    out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False, encoding="utf-8"))
     print(f"  {len(segments)} segments -> {out_path.name}")
     return output
 

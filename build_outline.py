@@ -37,7 +37,7 @@ def main():
 
     for ch_file in chapter_files:
         ch = int(re.search(r'(\d+)', ch_file.stem).group(1))
-        text = ch_file.read_text()
+        text = ch_file.read_text(encoding="utf-8")
         wc = len(text.split())
         title_line = text.strip().split('\n')[0].lstrip('# ').strip()
 
@@ -105,7 +105,7 @@ JSON only, no other text."""
         lines.append("")
 
     out = '\n'.join(lines)
-    (BASE_DIR / "outline.md").write_text(out)
+    (BASE_DIR / "outline.md").write_text(out, encoding="utf-8")
     print(f"\nSaved outline.md ({len(out.split())} words)")
 
 

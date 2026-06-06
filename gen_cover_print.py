@@ -25,7 +25,7 @@ def main():
     # Calculate spine width from manuscript
     manuscript = BASE_DIR / "manuscript.md"
     if manuscript.exists():
-        words = len(manuscript.read_text().split())
+        words = len(manuscript.read_text(encoding="utf-8").split())
         pages = max(1, words // 350)  # ~350 words per page
         spine_mm = max(5, pages * 0.05)  # rough estimate
         print(f"Estimated pages: {pages}")

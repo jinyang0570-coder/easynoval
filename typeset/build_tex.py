@@ -61,7 +61,7 @@ def main():
     latex_parts = []
     for ch_file in chapter_files:
         ch_num = int(re.search(r'(\d+)', ch_file.stem).group(1))
-        text = ch_file.read_text()
+        text = ch_file.read_text(encoding="utf-8")
         latex = chapter_to_latex(ch_num, text)
         latex_parts.append(latex)
         print(f"  Ch {ch_num}: converted ({len(text.split())} words)")

@@ -30,7 +30,7 @@ def main():
     summaries = []
     for ch_file in chapter_files:
         ch = int(re.search(r'(\d+)', ch_file.stem).group(1))
-        text = ch_file.read_text()
+        text = ch_file.read_text(encoding="utf-8")
         wc = len(text.split())
         opening, closing, dialogue = extract_key_passages(text)
 
@@ -57,7 +57,7 @@ def main():
         summaries.append(entry)
         print(f"Ch {ch}: summarized ({wc}w)")
 
-    total_wc = sum(len(f.read_text().split()) for f in chapter_files)
+    total_wc = sum(len(f.read_text(encoding="utf-8").split()) for f in chapter_files)
     full = f"""# Novel Arc Summary
 ## Full-Arc Summary for Reader Panel
 
@@ -69,7 +69,7 @@ Total novel: {total_wc:,} words across {len(chapter_files)} chapters.
     full += '\n---\n\n'.join(summaries)
 
     out_path = BASE_DIR / "arc_summary.md"
-    out_path.write_text(full)
+    out_path.write_text(full, encoding="utf-8")
     print(f"\nSaved to {out_path} ({len(full.split())} words)")
 
 

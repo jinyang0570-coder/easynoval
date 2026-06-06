@@ -142,7 +142,7 @@ def main():
         print("ERROR: arc_summary.md not found. Run build_arc_summary.py first.")
         sys.exit(1)
 
-    arc_summary = arc_path.read_text()
+    arc_summary = arc_path.read_text(encoding="utf-8")
 
     results = {}
     for reader_key, reader_info in READERS.items():

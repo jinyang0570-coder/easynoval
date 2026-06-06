@@ -19,8 +19,10 @@ import argparse
 import json
 import os
 import re
+import random
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -80,9 +82,9 @@ def log_result(commit: str, phase: str, score, word_count: int,
                status: str, description: str):
     header = "commit\tphase\tscore\tword_count\tstatus\tdescription\n"
     if not RESULTS_FILE.exists():
-        RESULTS_FILE.write_text(header)
+        RESULTS_FILE.write_text(header, encoding="utf-8")
     elif RESULTS_FILE.stat().st_size == 0:
-        RESULTS_FILE.write_text(header)
+        RESULTS_FILE.write_text(header, encoding="utf-8")
     with open(RESULTS_FILE, "a") as f:
         f.write(f"{commit}\t{phase}\t{score}\t{word_count}\t{status}\t{description}\n")
 
@@ -99,6 +101,22 @@ def step(text: str):
 
 
 # ── Subprocess Execution ──────────────────────────────────────────
+
+# Track last API call time to rate-limit ourselves
+_last_api_time = 0.0
+_MIN_API_INTERVAL = 20  # seconds between API calls
+
+
+def rate_limit_wait():
+    """Wait if we've been calling the API too frequently."""
+    global _last_api_time
+    elapsed = time.time() - _last_api_time
+    if elapsed < _MIN_API_INTERVAL:
+        wait = _MIN_API_INTERVAL - elapsed
+        print(f"    ⏳ Rate-limit delay: {wait:.0f}s...")
+        time.sleep(wait)
+    _last_api_time = time.time()
+
 
 def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.CompletedProcess:
     step(f"RUN: {cmd}")
@@ -123,7 +141,49 @@ def run_tool(cmd: str, timeout: int = 600, check: bool = False) -> subprocess.Co
 
 
 def uv_run(script: str, timeout: int = 600) -> subprocess.CompletedProcess:
-    return run_tool(f"uv run python {script}", timeout=timeout)
+    return run_tool(f"python -u {script}", timeout=timeout)
+
+
+# ── Direct Gen Functions (bypass subprocess hangs) ────────────────
+
+def direct_gen(gen_module: str, output_path: Path, label: str = "",
+               max_retries: int = 5):
+    """Import and call a gen module directly, save stdout to file."""
+    tag = label or gen_module
+    for attempt in range(1, max_retries + 1):
+        rate_limit_wait()
+        step(f"生成中: {tag} (第{attempt}次尝试)...")
+        try:
+            # Use subprocess with no capture (avoids pipe hangs)
+            import subprocess
+            result = subprocess.run(
+                f"python -u {gen_module}",
+                shell=True, capture_output=True, text=True,
+                timeout=600, cwd=str(BASE_DIR),
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                output_path.write_text(result.stdout.strip(), encoding="utf-8")
+                print(f"    ✓ Saved to {output_path}")
+                return True
+            # If failed/timed out, retry
+            err = (result.stderr or "")[:200]
+            if "TIMEOUT" in err:
+                print(f"    ⏳ {tag} 超时")
+            else:
+                print(f"    ⚠ {tag} 失败 (exit={result.returncode}): {err}")
+        except Exception as e:
+            print(f"    ⚠ {tag} 异常: {e}")
+
+        if attempt < max_retries:
+            backoff = min(40 * (2 ** (attempt - 1)), 180)
+            jitter = random.uniform(0, 15)
+            total = backoff + jitter
+            print(f"    ⏳ {total:.0f}s 后重试...")
+            time.sleep(total)
+        else:
+            print(f"    ✗ {tag} 所有重试均失败")
+
+    return False
 
 
 # ── Git Operations ─────────────────────────────────────────────────
@@ -169,7 +229,7 @@ def count_words_in_chapters() -> int:
     total = 0
     if CHAPTERS_DIR.exists():
         for f in CHAPTERS_DIR.glob("ch_*.md"):
-            total += len(f.read_text().split())
+            total += len(f.read_text(encoding="utf-8").split())
     return total
 
 
@@ -184,7 +244,7 @@ def get_total_chapters(state: dict) -> int:
         return state["chapters_total"]
     outline = BASE_DIR / "outline.md"
     if outline.exists():
-        text = outline.read_text()
+        text = outline.read_text(encoding="utf-8")
         matches = re.findall(r'###\s*Ch(?:apter)?\s*(\d+)', text)
         if matches:
             return max(int(m) for m in matches)
@@ -204,25 +264,25 @@ def run_foundation(state: dict) -> dict:
         state["iteration"] = i
 
         step("Generating world bible...")
-        uv_run("gen_world.py", timeout=300)
+        direct_gen("gen_world.py", BASE_DIR / "world.md", label="世界观")
 
         step("Generating characters...")
-        uv_run("gen_characters.py", timeout=300)
+        direct_gen("gen_characters.py", BASE_DIR / "characters.md", label="角色")
 
         step("Generating outline (part 1)...")
-        uv_run("gen_outline.py", timeout=300)
+        direct_gen("gen_outline.py", BASE_DIR / "outline.md", label="大纲(上)")
 
         step("Generating outline (part 2)...")
-        uv_run("gen_outline_part2.py", timeout=300)
+        direct_gen("gen_outline_part2.py", BASE_DIR / "outline.md", label="大纲(下)")
 
         step("Generating canon...")
-        uv_run("gen_canon.py", timeout=300)
+        direct_gen("gen_canon.py", BASE_DIR / "canon.md", label="设定集")
 
         step("Running voice fingerprint...")
-        uv_run("voice_fingerprint.py", timeout=300)
+        uv_run("voice_fingerprint.py", timeout=600)
 
         step("Evaluating foundation...")
-        eval_result = uv_run("evaluate.py --phase=foundation", timeout=300)
+        eval_result = uv_run("evaluate.py --phase=foundation", timeout=600)
         score = parse_score(eval_result.stdout, "overall_score")
         lore = parse_lore_score(eval_result.stdout)
 
@@ -276,6 +336,7 @@ def run_drafting(state: dict) -> dict:
         for attempt in range(1, MAX_CHAPTER_ATTEMPTS + 1):
             step(f"Attempt {attempt}/{MAX_CHAPTER_ATTEMPTS}")
 
+            rate_limit_wait()
             draft_result = uv_run(f"draft_chapter.py {ch}", timeout=600)
             if draft_result.returncode != 0:
                 step(f"Draft failed (exit {draft_result.returncode}), retrying...")
@@ -286,10 +347,11 @@ def run_drafting(state: dict) -> dict:
                 step("Chapter file missing or too short, retrying...")
                 continue
 
-            word_count = len(ch_file.read_text().split())
+            word_count = len(ch_file.read_text(encoding="utf-8").split())
             step(f"Drafted {word_count} words")
 
-            eval_result = uv_run(f"evaluate.py --chapter={ch}", timeout=300)
+            rate_limit_wait()
+            eval_result = uv_run(f"evaluate.py --chapter={ch}", timeout=600)
             score = parse_score(eval_result.stdout, "overall_score")
             step(f"Chapter {ch} score: {score}")
 
@@ -313,7 +375,7 @@ def run_drafting(state: dict) -> dict:
                  f"keeping last attempt and moving on")
             ch_file = CHAPTERS_DIR / f"ch_{ch:02d}.md"
             if ch_file.exists():
-                word_count = len(ch_file.read_text().split())
+                word_count = len(ch_file.read_text(encoding="utf-8").split())
                 commit_hash = git_add_commit(
                     f"ch{ch:02d}: best-effort after {MAX_CHAPTER_ATTEMPTS} attempts")
                 log_result(commit_hash, f"ch{ch:02d}", "?", word_count,
@@ -400,19 +462,21 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
 
         # Step 1: Adversarial editing
         step("Running adversarial editing on all chapters...")
+        rate_limit_wait()
         uv_run("adversarial_edit.py all", timeout=900)
 
         # Step 2: Apply mechanical cuts
         apply_cuts = BASE_DIR / "apply_cuts.py"
         if apply_cuts.exists():
             step("Applying mechanical cuts (OVER-EXPLAIN, REDUNDANT)...")
-            run_tool("uv run python apply_cuts.py all "
+            run_tool("python -u apply_cuts.py all "
                      "--types OVER-EXPLAIN REDUNDANT --min-fat 15", timeout=300)
         else:
             step("apply_cuts.py not found, skipping mechanical cuts")
 
         # Step 3: Reader panel
         step("Running reader panel evaluation...")
+        rate_limit_wait()
         uv_run("reader_panel.py", timeout=600)
 
         # Step 4: Parse panel consensus
@@ -433,14 +497,15 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             question = item["question"]
             banner(f"  Revising Ch {ch_num} ({question}) [{idx+1}/{len(consensus_items)}]", ".")
 
-            pre_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=300)
+            rate_limit_wait()
+            pre_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=600)
             pre_score = parse_score(pre_eval.stdout, "overall_score")
 
             brief_file = BRIEFS_DIR / f"ch{ch_num:02d}_cycle{cycle}_{question}.md"
             gen_brief = BASE_DIR / "gen_brief.py"
             if gen_brief.exists():
                 step(f"Generating brief for Ch {ch_num}...")
-                run_tool(f"uv run python gen_brief.py --panel {ch_num}", timeout=300)
+                run_tool(f"python -u gen_brief.py --panel {ch_num}", timeout=300)
                 brief_candidates = sorted(
                     BRIEFS_DIR.glob(f"ch{ch_num:02d}*.md"),
                     key=lambda p: p.stat().st_mtime, reverse=True)
@@ -454,11 +519,12 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             step(f"Revising Ch {ch_num} with brief {brief_file.name}...")
             uv_run(f"gen_revision.py {ch_num} {brief_file}", timeout=600)
 
-            post_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=300)
+            rate_limit_wait()
+            post_eval = uv_run(f"evaluate.py --chapter={ch_num}", timeout=600)
             post_score = parse_score(post_eval.stdout, "overall_score")
 
             ch_file = CHAPTERS_DIR / f"ch_{ch_num:02d}.md"
-            word_count = len(ch_file.read_text().split()) if ch_file.exists() else 0
+            word_count = len(ch_file.read_text(encoding="utf-8").split()) if ch_file.exists() else 0
 
             step(f"Ch {ch_num}: {pre_score} -> {post_score}")
 
@@ -478,6 +544,7 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
 
         # Step 6: Full novel evaluation
         step("Running full novel evaluation...")
+        rate_limit_wait()
         full_eval = uv_run("evaluate.py --full", timeout=600)
         novel_score = parse_score(full_eval.stdout, "novel_score")
 
@@ -515,17 +582,18 @@ def run_revision(state: dict, max_cycles: int = MAX_REVISION_CYCLES) -> dict:
             banner(f"Review Round {rnd}/{max_review_rounds}", "-")
 
             step("Sending manuscript for review...")
+            rate_limit_wait()
             review_result = uv_run("review.py --output reviews.md", timeout=900)
 
             step("Parsing review...")
-            parse_result = run_tool("uv run python review.py --parse", timeout=60)
+            parse_result = run_tool("python -u review.py --parse", timeout=60)
             print(parse_result.stdout if parse_result else "")
 
             review_logs = sorted(
                 (EDIT_LOGS_DIR).glob("*_review.json"), reverse=True)
 
             if review_logs:
-                review_data = json.loads(review_logs[0].read_text())
+                review_data = json.loads(review_logs[0].read_text(encoding="utf-8"))
                 stars = review_data.get("stars", 0) or 0
                 total_items = review_data.get("total_items", 0)
                 major_items = review_data.get("major_items", 0)
@@ -578,12 +646,12 @@ def run_export(state: dict) -> dict:
 
     parts = []
     for ch_file in chapter_files:
-        text = ch_file.read_text().strip()
+        text = ch_file.read_text(encoding="utf-8").strip()
         if text:
             parts.append(text)
 
     if parts:
-        manuscript.write_text("\n\n---\n\n".join(parts) + "\n")
+        manuscript.write_text("\n\n---\n\n".join(parts, encoding="utf-8") + "\n")
         word_count = sum(len(p.split()) for p in parts)
         step(f"Manuscript: {len(parts)} chapters, {word_count} words")
     else:

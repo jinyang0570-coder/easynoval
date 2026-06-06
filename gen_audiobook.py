@@ -43,7 +43,7 @@ def load_script(ch_num):
         print(f"  Script not found: {script_path}")
         print(f"  Run gen_audiobook_script.py first.")
         return None
-    return json.loads(script_path.read_text())
+    return json.loads(script_path.read_text(encoding="utf-8"))
 
 
 def generate_chapter(ch_num, client, voices, test_mode=False):

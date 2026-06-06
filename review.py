@@ -33,13 +33,13 @@ You don't *have* to find defects.
 def get_title():
     outline = BASE_DIR / "outline.md"
     if outline.exists():
-        first_line = outline.read_text().split("\n")[0]
+        first_line = outline.read_text(encoding="utf-8").split("\n")[0]
         title = first_line.lstrip("# ").strip()
         if title:
             return title
     ch1 = CHAPTERS_DIR / "ch_01.md"
     if ch1.exists():
-        return ch1.read_text().split("\n")[0].lstrip("# ").strip()
+        return ch1.read_text(encoding="utf-8").split("\n")[0].lstrip("# ").strip()
     return "Untitled Novel"
 
 
@@ -48,7 +48,7 @@ def build_manuscript():
     if not chapters:
         print("ERROR: No chapters found.", file=sys.stderr)
         sys.exit(1)
-    parts = [ch.read_text() for ch in chapters]
+    parts = [ch.read_text(encoding="utf-8") for ch in chapters]
     manuscript = "\n\n---\n\n".join(parts)
     wc = len(manuscript.split())
     print(f"Manuscript: {len(chapters)} chapters, {wc:,} words", file=sys.stderr)
@@ -166,11 +166,11 @@ def cmd_review(args):
     parsed["title"] = title
     parsed["word_count"] = len(manuscript.split())
 
-    log_path.write_text(json.dumps(parsed, indent=2, default=str))
+    log_path.write_text(json.dumps(parsed, indent=2, default=str, encoding="utf-8"))
     print(f"\nReview saved to {log_path}", file=sys.stderr)
 
     if args.output:
-        Path(args.output).write_text(review_text)
+        Path(args.output).write_text(review_text, encoding="utf-8")
         print(f"Human-readable copy: {args.output}", file=sys.stderr)
 
     stop, reason = should_stop(parsed)
@@ -192,7 +192,7 @@ def cmd_parse(args):
         print("No reviews found. Run: python review.py first")
         sys.exit(1)
 
-    latest = json.loads(reviews[0].read_text())
+    latest = json.loads(reviews[0].read_text(encoding="utf-8"))
     print(f"Latest review: {latest.get('timestamp', 'unknown')}")
     print(f"Stars: {latest.get('stars', '?')}")
     print(f"\nACTIONABLE ITEMS ({latest['total_items']}):")

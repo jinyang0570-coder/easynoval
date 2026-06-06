@@ -15,9 +15,9 @@ def main():
             print(f"ERROR: {f} not found")
             sys.exit(1)
 
-    seed = (BASE_DIR / "seed.txt").read_text()
-    world = (BASE_DIR / "world.md").read_text()
-    characters = (BASE_DIR / "characters.md").read_text()
+    seed = (BASE_DIR / "seed.txt").read_text(encoding="utf-8")
+    world = (BASE_DIR / "world.md").read_text(encoding="utf-8")
+    characters = (BASE_DIR / "characters.md").read_text(encoding="utf-8")
 
     prompt = f"""Extract EVERY hard fact from these planning documents into a structured canon database.
 A "hard fact" is anything a writer must not contradict: names, ages, dates, physical descriptions,
@@ -53,7 +53,7 @@ RULES:
 """
 
     print("Calling writer model...", file=sys.stderr)
-    result = call_writer(prompt, max_tokens=16000, temperature=0.2,
+    result = call_writer(prompt, max_tokens=4000, temperature=0.2,
                          system="You are a continuity editor extracting hard facts from fantasy novel "
                                  "planning documents. You are precise, exhaustive, and never invent facts "
                                  "that aren't in the source material. Every entry must be traceable to a "

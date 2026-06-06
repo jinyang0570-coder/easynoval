@@ -34,7 +34,7 @@ def main():
     title = "Untitled"
     outline = BASE_DIR / "outline.md"
     if outline.exists():
-        title = outline.read_text().split("\n")[0].lstrip("# ").strip()
+        title = outline.read_text(encoding="utf-8").split("\n")[0].lstrip("# ").strip()
 
     print(f"Title: {title}")
     print("Composite output would be saved to art/cover_composite.png")

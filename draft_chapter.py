@@ -14,7 +14,7 @@ CHAPTERS_DIR = BASE_DIR / "chapters"
 
 def load_file(path):
     try:
-        return Path(path).read_text()
+        return Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
         return ""
 
@@ -55,7 +55,7 @@ def main():
     # Previous chapter (if exists)
     prev_path = CHAPTERS_DIR / f"ch_{chapter_num - 1:02d}.md"
     if prev_path.exists():
-        prev_text = prev_path.read_text()
+        prev_text = prev_path.read_text(encoding="utf-8")
         prev_tail = prev_text[-2000:] if len(prev_text) > 2000 else prev_text
     else:
         prev_tail = "(first chapter -- no previous)"
@@ -106,7 +106,7 @@ Write the chapter now. Full text, beginning to end.
 """
 
     print(f"Drafting Chapter {chapter_num}...", file=sys.stderr)
-    result = call_writer(prompt, max_tokens=16000, temperature=0.8,
+    result = call_writer(prompt, max_tokens=4000, temperature=0.8,
                          system="You are a literary fiction writer drafting a fantasy novel chapter. "
                                  "You write in third-person limited past tense. "
                                  "You follow the voice definition exactly. You hit every beat in the outline. "
@@ -117,7 +117,7 @@ Write the chapter now. Full text, beginning to end.
     # Save
     out_path = CHAPTERS_DIR / f"ch_{chapter_num:02d}.md"
     CHAPTERS_DIR.mkdir(exist_ok=True)
-    out_path.write_text(result)
+    out_path.write_text(result, encoding="utf-8")
     print(f"Saved to {out_path}", file=sys.stderr)
     print(f"Word count: {len(result.split())}", file=sys.stderr)
     print(result)

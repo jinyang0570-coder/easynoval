@@ -19,9 +19,9 @@ def main():
         print("ERROR: seed.txt not found. Run seed.py first.")
         sys.exit(1)
 
-    seed = seed_path.read_text()
-    voice = voice_path.read_text() if voice_path.exists() else ""
-    craft = craft_path.read_text() if craft_path.exists() else ""
+    seed = seed_path.read_text(encoding="utf-8")
+    voice = voice_path.read_text(encoding="utf-8") if voice_path.exists() else ""
+    craft = craft_path.read_text(encoding="utf-8") if craft_path.exists() else ""
 
     # Extract voice Part 2 only (the novel-specific voice)
     voice_part2 = voice
@@ -74,7 +74,7 @@ IMPORTANT:
 """
 
     print("Calling writer model...", file=sys.stderr)
-    result = call_writer(prompt, max_tokens=16000, temperature=0.7,
+    result = call_writer(prompt, max_tokens=4000, temperature=0.7,
                          system="You are a fantasy worldbuilder. "
                                  "You write world bibles that are specific, interconnected, and imply depth "
                                  "beyond what's stated. You never use AI slop words (delve, tapestry, myriad, etc). "

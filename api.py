@@ -17,8 +17,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-import httpx
+import requests
 from typing import Optional
+
+import cache
 
 # ── Load .env ──────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).parent
@@ -48,7 +50,7 @@ def call_llm(
     max_tokens: int = 16000,
     timeout: int = 600,
 ) -> str:
-    """Call any OpenAI-compatible LLM API.
+    """Call any OpenAI-compatible LLM API, with response caching.
 
     Args:
         model: Model name (e.g. 'deepseek-chat', 'gpt-4o')
@@ -60,13 +62,17 @@ def call_llm(
 
     Returns:
         The model's text response.
-
-    Raises:
-        httpx.HTTPStatusError: On non-2xx response
-        KeyError: If response format is unexpected
     """
     if messages is None:
         messages = []
+
+    # Build the user prompt string (for cache key)
+    prompt_text = "\n".join(m.get("content", "") for m in messages if m.get("content"))
+
+    # Check cache first
+    cached = cache.get(prompt_text, system, model, temperature)
+    if cached is not None:
+        return cached
 
     headers = {
         "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
@@ -86,16 +92,26 @@ def call_llm(
         "messages": full_messages,
     }
 
-    resp = httpx.post(
-        f"{API_BASE}/v1/chat/completions",
-        headers=headers,
-        json=payload,
-        timeout=timeout,
-    )
-    resp.raise_for_status()
+    try:
+        resp = requests.post(
+            f"{API_BASE}/v1/chat/completions",
+            headers=headers,
+            json=payload,
+            timeout=(30, 180),
+        )
+        resp.raise_for_status()
+    except requests.exceptions.Timeout:
+        raise TimeoutError(f"API request timed out (connect=30s, read={timeout}s)")
+    except requests.exceptions.ConnectionError as e:
+        raise ConnectionError(f"API connection failed: {e}")
     data = resp.json()
 
-    # OpenAI-compatible response: data["choices"][0]["message"]["content"]
+    result = data["choices"][0]["message"]["content"]
+
+    # Cache the response
+    cache.set(prompt_text, result, system, model, temperature)
+
+    return result
     return data["choices"][0]["message"]["content"]
 
 
