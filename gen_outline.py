@@ -29,60 +29,54 @@ def main():
                 voice_part2 = '\n'.join(voice_lines[i:])
                 break
 
-    prompt = f"""Build a complete chapter outline for this fantasy novel. Target: 22-26 chapters,
-~80,000 words total (~3,000-4,000 words per chapter).
+    prompt = f"""为这部中文网文构建完整章节大纲。目标：22-26 章，每章约 3000-4000 字。
 
-SEED CONCEPT:
+种子创意：
 {seed}
 
-THE CENTRAL MYSTERY (author's eyes only -- reader discovers gradually):
+核心谜题（仅作者可见——读者逐步发现）：
 {mystery}
 
-WORLD BIBLE:
+世界观：
 {world}
 
-CHARACTER REGISTRY:
+角色设定：
 {characters}
 
-VOICE (tone and register):
+文风指引：
 {voice_part2}
 
-CRAFT REFERENCE (structures to follow):
+写作参考：
 {craft}
 
-BUILD THE OUTLINE WITH:
+大纲结构：
 
-## Act Structure
-Map out Act I (0-23%), Act II Part 1 (23-50%), Act II Part 2 (50-77%), Act III (77-100%).
+## 幕结构
+第一幕(0-23%)、第二幕上(23-50%)、第二幕下(50-77%)、第三幕(77-100%)
 
-## Chapter-by-Chapter Outline
-For EACH chapter, provide:
-### Ch N: [Title]
-- **POV:** (third-person limited)
-- **Location:**
-- **Save the Cat beat:**
-- **% mark:**
-- **Emotional arc:**
-- **Try-fail cycle:** Yes-but / No-and / No-but / Yes-and
-- **Beats:** 3-5 specific scene beats
-- **Plants:** Foreshadowing elements planted
-- **Payoffs:** Foreshadowing elements that pay off here
-- **Character movement:**
-- **The lie:**
-- **~Word count target:**
+## 逐章大纲
+每章提供：
+### 第N章：[标题]
+- **视角：**（第三人称有限）
+- **地点：**
+- **节拍：**
+- **进度 %：**
+- **情感弧线：**
+- **成败循环：**
+- **场景节拍：**3-5 个具体场景
+- **伏笔：**此处埋下的伏笔
+- **回收：**此处回收的伏笔
+- **角色进展：**
 
-## Foreshadowing Ledger
-A table tracking every planted thread:
-| Thread | Planted (Ch) | Reinforced (Ch) | Payoff (Ch) | Type |
-Include at LEAST 15 threads.
+## 伏笔总账
+表格追踪每个埋下的线索
+
+全部用中文写作。
 """
 
     print("Calling writer model...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.5,
-                         system="You are a novel architect with deep knowledge of Save the Cat beats, "
-                                 "Sanderson's plotting principles, Dan Harmon's Story Circle. "
-                                 "You build outlines that an author can draft from without inventing structure "
-                                 "on the fly. You never use AI slop words.")
+                         system="你是一位深谙网文节奏的中文作家。你构建的大纲让作者可以直接照着写，无需临时构思结构。全部用中文写作。")
     print(result)
     
     # Save to temp file for gen_outline_part2.py

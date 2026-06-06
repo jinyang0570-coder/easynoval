@@ -34,61 +34,56 @@ def main():
                 voice_part2 = '\n'.join(voice_lines[i:])
                 break
 
-    prompt = f"""Build a complete character registry for this fantasy novel. This is CHARACTERS.MD --
-the definitive reference for WHO exists in this story, what drives them, how they speak,
-and what secrets they carry.
+    prompt = f"""为这部中文网文构建完整的角色设定集。这是 CHARACTERS.MD --
+这个世界中所有角色的权威参考——他们的动机、说话方式、和隐藏的秘密。
 
-SEED CONCEPT:
+种子创意：
 {seed}
 
-WORLD BIBLE (the world these characters inhabit):
+世界观（这些角色所处的世界）：
 {world}
 
-VOICE IDENTITY (the novel's tone):
+文风指引（小说的基调）：
 {voice_part2}
 
-CHARACTER CRAFT REQUIREMENTS (from CRAFT.md):
+角色创作要求：
 
-### The Three Sliders (Sanderson)
-Every character has three independent dials (0-10):
-  PROACTIVITY  LIKABILITY  COMPETENCE
-Rule: compelling = HIGH on at least TWO, or HIGH on one with clear growth.
+### 三维度（Sanderson）
+每个角色有三个独立维度（0-10）：
+  主动性  讨喜度  能力
+规则：至少两项高，或一项高且有明确成长弧光。
 
-### Wound / Want / Need / Lie Framework
-  GHOST -> WOUND -> LIE -> WANT (external goal driven by Lie)
-                          -> NEED (internal truth, opposes Lie)
+### 创伤/伤痛/谎言/渴望/需求框架
+  过去创伤 -> 持续伤痛 -> 错误信念(谎言) -> 外在目标(由谎言驱动)
+                                               -> 内在需求(与谎言对立)
 
-### Dialogue Distinctiveness (8 dimensions)
-1. Vocabulary level  2. Sentence length  3. Contractions/formality
-4. Verbal tics  5. Question vs statement ratio  6. Interruption patterns
-7. Metaphor domain  8. Directness vs indirectness
+### 对话区分度
+1. 词汇水平 2. 句子长度 3. 正式程度
+4. 口头禅 5. 问句比例 6. 打断模式
+7. 比喻领域 8. 直接 vs 委婉
 
-FOR EACH CHARACTER INCLUDE:
-- Name, age, role
-- Ghost/Wound/Want/Need/Lie chain (for major characters)
-- Three sliders with numbers and justification
-- Arc type and arc trajectory
-- Speech pattern (all 8 dimensions, with example lines)
-- Physical appearance (specific, not generic)
-- Physical habits and unconscious tells
-- Secrets
-- Key relationships
-- Thematic role
+每个角色需包含：
+- 姓名、年龄、定位
+- 创伤/伤痛/渴望/需求/谎言链条（主要角色）
+- 三维度数值及理由
+- 弧光类型和发展轨迹
+- 说话方式（含例句）
+- 外貌（具体，不笼统）
+- 小动作和无意识习惯
+- 秘密
+- 关键关系
+- 主题作用
 
-IMPORTANT:
-- Characters must INTERCONNECT. Their wants should conflict.
-- Every secret should be something that would CHANGE the story if revealed.
-- Speech patterns must be distinct enough to pass the no-tags test.
-- Target ~3000-4000 words. Dense character work, not padding.
+重要：
+- 角色之间要相互关联。他们的欲望应该冲突。
+- 每个秘密都应该是"如果暴露会改变故事"级别的。
+- 全部用中文写作。
 """
 
     print("Calling writer model...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.7,
-                         system="You are a character designer with deep knowledge of "
-                                 "wound/want/need/lie frameworks and dialogue distinctiveness. "
-                                 "You create characters who feel like real people with "
-                                 "contradictions, secrets, and speech patterns you can hear. "
-                                 "You never use AI slop words. You write in clean, direct prose.")
+                         system="你是一位深谙中文网文角色设计的作家。你创造的角色有血有肉——"
+                                 "有矛盾、有秘密、有你能听见的说话方式。全部用中文写作。")
     print(result)
 
 

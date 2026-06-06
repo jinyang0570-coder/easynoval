@@ -19,11 +19,11 @@ def main():
     world = (BASE_DIR / "world.md").read_text(encoding="utf-8")
     characters = (BASE_DIR / "characters.md").read_text(encoding="utf-8")
 
-    prompt = f"""Extract EVERY hard fact from these planning documents into a structured canon database.
-A "hard fact" is anything a writer must not contradict: names, ages, dates, physical descriptions,
-rules of the magic system, geography, relationships, established events.
+    prompt = f"""从以下规划文档中提取所有硬事实，构建结构化的设定数据库。
+"硬事实"是作者绝不能矛盾的内容：名称、年龄、日期、外貌描述、
+超自然系统规则、地理、关系、已确立的事件。
 
-SOURCE DOCUMENTS:
+来源文档：
 
 === SEED.TXT ===
 {seed}
@@ -34,30 +34,28 @@ SOURCE DOCUMENTS:
 === CHARACTERS.MD ===
 {characters}
 
-FORMAT THE OUTPUT AS CANON.MD with these categories:
+输出格式（全部用中文）：
 
-## Geography
-## Timeline
-## Magic System Rules
-## Character Facts
-## Political / Factional
-## Cultural
-## Established In-Story
+## 地理
+## 时间线
+## 超自然系统规则
+## 角色事实
+## 政治/势力
+## 文化
+## 故事内已确立事件
 
-RULES:
-- One fact per bullet point. Short. Specific. Checkable.
-- Include the source (world.md or characters.md) in parentheses after each fact.
-- Aim for 80-120 entries minimum. Be exhaustive.
-- If two documents give slightly different details, note the discrepancy.
-- DO NOT invent facts. Only record what's explicitly stated.
+规则：
+- 每条事实一个要点。简短。具体。可核查。
+- 在每条事实后标注来源（world.md 或 characters.md）。
+- 目标至少 80-120 条。尽量详尽。
+- 如果两个文档给出略有不同的细节，标注差异。
+- 不要发明事实。只记录明确陈述的内容。
 """
 
     print("Calling writer model...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.2,
-                         system="You are a continuity editor extracting hard facts from fantasy novel "
-                                 "planning documents. You are precise, exhaustive, and never invent facts "
-                                 "that aren't in the source material. Every entry must be traceable to a "
-                                 "specific statement in the source documents.")
+                         system="你是一位严谨的中文网文设定编辑。你精确、详尽地从规划文档中提取硬事实。"
+                                 "绝不发明源材料中没有的事实。每条记录都必须可追溯到来源文档中的具体陈述。")
     print(result)
 
 

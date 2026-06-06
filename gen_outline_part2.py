@@ -25,31 +25,28 @@ def main():
 
     part1 = part1_path.read_text(encoding="utf-8")
 
-    prompt = f"""Here are the first 17 chapters of a 24-chapter outline.
-The outline was cut off mid-chapter-17. Continue from where it left off, then complete chapters 18-24,
-then write the Foreshadowing Ledger.
+    prompt = f"""以下是 24 章大纲的前 17 章。
+大纲在第 17 章中断了。请继续从断点开始，完成第 18-24 章，
+然后写伏笔总账。
 
-THE OUTLINE SO FAR:
+已有大纲：
 {part1}
 
-THE CENTRAL MYSTERY (for reference):
+核心谜题：
 {mystery}
 
-Then write:
+然后写：
 
-## Foreshadowing Ledger
+## 伏笔总账
 
-| # | Thread | Planted (Ch) | Reinforced (Ch) | Payoff (Ch) | Type |
-Include at LEAST 15 threads. Types: object, dialogue, action, symbolic, structural.
-Plant-to-payoff distance must be at least 3 chapters.
+| # | 线索 | 埋下(章) | 加强(章) | 回收(章) | 类型 |
+
+全部用中文写作。至少包含 15 条伏笔线索。
 """
 
     print("Calling writer model...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.5,
-                         system="You are a novel architect continuing an outline. "
-                                 "Every chapter needs: POV, Location, Save the Cat beat, "
-                                 "% mark, Emotional arc, Try-fail cycle, Beats, Plants, Payoffs, "
-                                 "Character movement, The lie, Word count target.")
+                         system="你是一位中文网文大纲架构师，继续完善已有大纲。全部用中文写作。")
     print(result)
 
 

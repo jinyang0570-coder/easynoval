@@ -651,7 +651,7 @@ def run_export(state: dict) -> dict:
             parts.append(text)
 
     if parts:
-        manuscript.write_text("\n\n---\n\n".join(parts, encoding="utf-8") + "\n")
+        manuscript.write_text("\n\n---\n\n".join(parts) + "\n", encoding="utf-8")
         word_count = sum(len(p.split()) for p in parts)
         step(f"Manuscript: {len(parts)} chapters, {word_count} words")
     else:

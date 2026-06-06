@@ -32,54 +32,45 @@ def main():
                 voice_part2 = '\n'.join(voice_lines[i:])
                 break
 
-    prompt = f"""Build a complete world bible for this fantasy novel. This is the WORLD.MD file --
-the definitive reference for everything that EXISTS in this world. A writer should be able
-to resolve any worldbuilding question from this document alone.
+    prompt = f"""构建一个完整的中文网文世界观设定集。这是 WORLD.MD 文件——
+这个世界中一切存在的权威参考。作者应能仅凭此文档解决所有设定问题。
 
-SEED CONCEPT:
+种子创意：
 {seed}
 
-VOICE IDENTITY (the tone and register of this novel):
+文风指引：
 {voice_part2}
 
-CRAFT REQUIREMENTS (from CRAFT.md -- follow these):
-- Magic system needs HARD RULES with COSTS and LIMITATIONS
-- Limitations >= powers in narrative prominence
-- Trace implications of magic through society, economy, law, religion
-- At least 2-3 societal implications of magic explored in depth
-- History must create PRESENT-DAY TENSIONS that drive the plot (not just backdrop)
-- Geography must be specific and sensory (not generic fantasy)
-- Iceberg principle: imply more than you state
-- Interconnection: pulling one thread should move everything
+写作要求：
+- 超自然系统必须有明确的规则、代价和限制
+- 限制 >= 能力（Sanderson 第二定律）
+- 设定要对社会、经济、法律、宗教产生可追溯的影响
+- 历史必须创造推动剧情的当下张力
+- 地理必须具体、有感官细节
 
-STRUCTURE THE DOCUMENT WITH THESE SECTIONS:
+文档结构：
 
-## Cosmology & History
-## Magic System
-### Hard Rules (NEVER violate)
-### Soft Rules (can bend for story)
-## Geography
-## Factions & Politics
-## Cultural Details
-## Internal Consistency Rules
+## 宇宙观与历史
+## 核心设定
+### 硬规则（绝不能违反）
+### 软规则（可协商）
+## 地理
+## 势力与政治
+## 文化细节
+## 内部一致性规则
 
-IMPORTANT:
-- Be SPECIFIC. Not "the city has districts" but name them, describe them, give them sensory signatures.
-- Every rule should have a COST or LIMITATION stated alongside it.
-- Include 2-3 facts per section that are unexplained, hinting at deeper systems (iceberg depth).
-- Facts should INTERCONNECT: the magic should shape the politics, the geography should shape the culture.
-- Write in clean, direct prose. No AI slop. No "rich tapestry." No "delving."
-- The world should feel grounded and LIVED-IN.
-- Target ~3000-4000 words. Dense, not padded.
+重要：
+- 全部用中文写作
+- 要具体，不要空洞
+- 每个规则都要写明代价或限制
+- 每节包含 2-3 个未解释的事实，暗示更深层的系统
+- 设定之间要相互关联
 """
 
     print("Calling writer model...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.7,
-                         system="You are a fantasy worldbuilder. "
-                                 "You write world bibles that are specific, interconnected, and imply depth "
-                                 "beyond what's stated. You never use AI slop words (delve, tapestry, myriad, etc). "
-                                 "You write in clean, direct prose. Every rule has a cost. Every cultural detail "
-                                 "implies a history. Every location has a sensory signature.")
+                         system="你是一位中文网文世界观架构师。你擅长构建具体、相互关联的世界设定。"
+                                 "每个规则都有代价，每个文化细节都有历史根源。全部用中文写作。")
     print(result)
 
 

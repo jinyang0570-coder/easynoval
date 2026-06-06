@@ -81,38 +81,30 @@ CHARACTER REGISTRY (reference for speech patterns and behavior):
 {characters}
 
 WRITING INSTRUCTIONS:
-1. Write the COMPLETE chapter. Target ~3,200 words. Do not truncate.
-2. Third-person limited, past tense, locked to POV character.
-3. Hit ALL numbered beats from the outline in order.
-4. Plant ALL foreshadowing elements listed under "Plants."
-5. Show sensory detail: what the POV character hears, smells, feels.
-6. Dialogue follows speech patterns defined in characters.md.
-7. No banned words from voice.md Part 1 guardrails.
-8. Vary sentence length. Short sentences for impact. Longer ones to build.
-9. Metaphors from the character's experience.
-10. Trust the reader. Don't explain what scenes mean.
-11. Start in scene, not with exposition. End on a moment, not a summary.
-12. NO triadic sensory lists. Never "X. Y. Z."
-13. NO "He did not [verb]" more than once per chapter.
-14. NO "He thought about [X]" constructions.
-15. NO "the way [X] did [Y]" more than twice per chapter.
-16. NO over-explaining after showing.
-17. MAX 2 section breaks.
-18. VARY paragraph length deliberately.
-19. At least 70% in-scene (dialogue and action).
-20. Dialogue should sound like speech, not prose.
+1. 写出完整的章节。目标 ~3000 字。不要截断。
+2. 第三人称有限视角，锁定在视角角色。
+3. 按顺序打出大纲中所有编号节拍。
+4. 埋下所有"伏笔"列表中提到的元素。
+5. 展示感官细节：视角角色听到、闻到、感觉到什么。
+6. 对话遵循 characters.md 中定义的说话方式。
+7. 避免 voice.md 中禁止的表达。
+8. 变化句子长度。短句制造冲击力，长句营造氛围。
+9. 比喻来自角色的经验范围。
+10. 信任读者。不要解释场景的含义。
+11. 从场景开始，不要以说明开头。以某个时刻结束，不要总结。
+12. 全部用中文写作。
 
 Write the chapter now. Full text, beginning to end.
 """
 
     print(f"Drafting Chapter {chapter_num}...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.8,
-                         system="You are a literary fiction writer drafting a fantasy novel chapter. "
-                                 "You write in third-person limited past tense. "
-                                 "You follow the voice definition exactly. You hit every beat in the outline. "
-                                 "You never use banned words. You show, never tell emotions. "
-                                 "Your prose is specific, sensory, grounded. "
-                                 "You write the FULL chapter -- do not truncate.")
+                         system="你是一位中文网文作家，正在写一部规则怪谈类小说的章节。"
+                                 "你用第三人称有限视角、中文写作。"
+                                 "严格遵循大纲中的每个节拍。"
+                                 "避免 AI 味表达（不要用'一股X感'、'他忍不住'等）。"
+                                 "你的文笔具体、感性强、有沉浸感。"
+                                 "写出完整的章节——不要截断。")
 
     # Save
     out_path = CHAPTERS_DIR / f"ch_{chapter_num:02d}.md"
