@@ -191,7 +191,7 @@ def direct_gen(gen_module: str, output_path: Path, label: str = "",
 def git_add_commit(message: str) -> str:
     """Stage all changes and commit. Returns short hash or empty string."""
     run_tool("git add -A")
-    result = run_tool(f'git commit -m "{message}" --allow-empty')
+    result = run_tool(f'git commit -m "{message}"')
     if result.returncode == 0:
         hash_result = run_tool("git rev-parse --short HEAD")
         commit_hash = hash_result.stdout.strip()
