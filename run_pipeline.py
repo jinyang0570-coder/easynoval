@@ -28,6 +28,8 @@ from pathlib import Path
 
 from api import BASE_DIR
 
+import config
+
 # ── Constants ──────────────────────────────────────────────────────
 STATE_FILE = BASE_DIR / "state.json"
 RESULTS_FILE = BASE_DIR / "results.tsv"
@@ -662,6 +664,45 @@ def run_export(state: dict) -> dict:
     total_words = count_words_in_chapters()
     log_result(commit_hash, "export", state.get("novel_score", "?"),
                total_words, "export", "Final export")
+
+    # 5. Copy output to configurable directory
+    step("Copying to output directory...")
+    try:
+        novel_title = "未命名小说"
+        seed_file = BASE_DIR / "seed.txt"
+        if seed_file.exists():
+            first_line = seed_file.read_text(encoding="utf-8").split("\n")[0].strip()
+            for prefix in ["书名：", "书名:", "title:", "Title:"]:
+                if first_line.lower().startswith(prefix.lower()):
+                    novel_title = first_line[len(prefix):].strip()
+                    break
+            if novel_title == "未命名小说":
+                novel_title = first_line[:30]
+
+        out_dir = config.OUTPUT_DIR / novel_title
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        chapter_files = sorted(CHAPTERS_DIR.glob("ch_*.md"))
+        for ch_file in chapter_files:
+            dest = out_dir / ch_file.name
+            dest.write_text(ch_file.read_text(encoding="utf-8"), encoding="utf-8")
+        step(f"  → 章节: {len(chapter_files)} 个 → {out_dir}")
+
+        optional = [
+            ("world.md", "世界观", config.COPY_WORLD),
+            ("characters.md", "角色设定", config.COPY_CHARACTERS),
+            ("outline.md", "大纲", config.COPY_OUTLINE),
+            ("manuscript.md", "完整合集", config.COPY_MANUSCRIPT),
+        ]
+        for fname, label, enabled in optional:
+            src = BASE_DIR / fname
+            if src.exists() and enabled:
+                dest = out_dir / fname
+                dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+                step(f"  → {label}: {fname}")
+        step(f"✅ 输出完成: {out_dir}")
+    except Exception as e:
+        step(f"⚠️ 输出复制失败: {e}")
 
     state["phase"] = "complete"
     state["current_focus"] = "done"
