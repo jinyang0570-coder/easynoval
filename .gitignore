@@ -1,0 +1,22 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Project artifacts
+chapters/*.md
+!chapters/.gitkeep
+art/
+edit_logs/
+eval_logs/
+briefs/
+manuscript.md
+arc_summary.md
+results.tsv
+state.json
+
+# OS
+.DS_Store
+Thumbs.db
