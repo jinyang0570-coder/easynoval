@@ -82,17 +82,18 @@ CHARACTER REGISTRY (reference for speech patterns and behavior):
 
 WRITING INSTRUCTIONS:
 1. 写出完整的章节。目标 ~3000 字。不要截断。
-2. 第三人称有限视角，锁定在视角角色。
-3. 按顺序打出大纲中所有编号节拍。
-4. 埋下所有"伏笔"列表中提到的元素。
-5. 展示感官细节：视角角色听到、闻到、感觉到什么。
-6. 对话遵循 characters.md 中定义的说话方式。
-7. 避免 voice.md 中禁止的表达。
-8. 变化句子长度。短句制造冲击力，长句营造氛围。
-9. 比喻来自角色的经验范围。
-10. 信任读者。不要解释场景的含义。
-11. 从场景开始，不要以说明开头。以某个时刻结束，不要总结。
-12. 全部用中文写作。
+2. 开头必须写 "# 第X章" 作为章节标题（X为阿拉伯或中文数字）。
+3. 第三人称有限视角，锁定在视角角色。
+4. 按顺序打出大纲中所有编号节拍。
+5. 埋下所有"伏笔"列表中提到的元素。
+6. 展示感官细节：视角角色听到、闻到、感觉到什么。
+7. 对话遵循 characters.md 中定义的说话方式。
+8. 避免 voice.md 中禁止的表达。
+9. 变化句子长度。短句制造冲击力，长句营造氛围。
+10. 比喻来自角色的经验范围。
+11. 信任读者。不要解释场景的含义。
+12. 从场景开始，不要以说明开头。以某个时刻结束，不要总结。
+13. 全部用中文写作。
 
 Write the chapter now. Full text, beginning to end.
 """
@@ -109,6 +110,18 @@ Write the chapter now. Full text, beginning to end.
     # Save
     out_path = CHAPTERS_DIR / f"ch_{chapter_num:02d}.md"
     CHAPTERS_DIR.mkdir(exist_ok=True)
+
+    # Ensure chapter starts with a heading
+    result = result.strip()
+    heading = f"# 第{chapter_num}章"
+    if not result.startswith("# "):
+        result = heading + "\n\n" + result
+    elif not result.startswith(heading):
+        # Has some heading but wrong number - fix it
+        lines = result.split("\n")
+        lines[0] = heading
+        result = "\n".join(lines)
+
     out_path.write_text(result, encoding="utf-8")
     print(f"Saved to {out_path}", file=sys.stderr)
     print(f"Word count: {len(result.split())}", file=sys.stderr)

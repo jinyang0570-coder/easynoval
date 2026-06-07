@@ -680,13 +680,15 @@ def run_export(state: dict) -> dict:
                 novel_title = first_line[:30]
 
         out_dir = config.OUTPUT_DIR / novel_title
+        chapters_dir = out_dir / "chapters"
         out_dir.mkdir(parents=True, exist_ok=True)
+        chapters_dir.mkdir(parents=True, exist_ok=True)
 
         chapter_files = sorted(CHAPTERS_DIR.glob("ch_*.md"))
         for ch_file in chapter_files:
-            dest = out_dir / ch_file.name
+            dest = chapters_dir / ch_file.name
             dest.write_text(ch_file.read_text(encoding="utf-8"), encoding="utf-8")
-        step(f"  → 章节: {len(chapter_files)} 个 → {out_dir}")
+        step(f"  → 章节: {len(chapter_files)} 个 → {chapters_dir}")
 
         optional = [
             ("world.md", "世界观", config.COPY_WORLD),
@@ -703,6 +705,16 @@ def run_export(state: dict) -> dict:
         step(f"✅ 输出完成: {out_dir}")
     except Exception as e:
         step(f"⚠️ 输出复制失败: {e}")
+
+    # 6. Generate reader formats (txt, html)
+    try:
+        make_reader = BASE_DIR / "make_reader.py"
+        if make_reader.exists():
+            step("Generating reader formats...")
+            from make_reader import process_novel
+            process_novel(out_dir)
+    except Exception as e:
+        step(f"⚠️ 阅读格式生成失败: {e}")
 
     state["phase"] = "complete"
     state["current_focus"] = "done"

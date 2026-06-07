@@ -7,14 +7,16 @@ from pathlib import Path
 
 # ── 输出目录 ────────────────────────────────────────────────────────
 # 所有最终生成的小说内容将被复制到这里，按小说名分文件夹存放。
-# 默认为项目根目录下的 "output" 文件夹。
-# 你可以改成任何绝对路径，例如：
-#   OUTPUT_DIR = Path("D:/novels")
-#   OUTPUT_DIR = Path("E:/我的小说")
-OUTPUT_DIR = Path(__file__).parent / "output"
+OUTPUT_DIR = Path("E:/my-novel")
+
+# ── 输出格式 ────────────────────────────────────────────────────────
+# 支持多种输出格式，用逗号分隔，可同时启用多种：
+#   "md"      — Markdown 格式（默认，保留标题标记）
+#   "txt"     — 纯文本格式（去掉 Markdown 标记，适合手机阅读APP）
+#   "html"    — 生成小说阅读网站（带目录导航，适合电脑浏览器）
+OUTPUT_FORMATS = ["md", "txt", "html"]
 
 # ── 输出内容 ────────────────────────────────────────────────────────
-# 是否在输出时包含以下文件：
 COPY_WORLD = True       # 世界观 world.md
 COPY_CHARACTERS = True  # 角色设定 characters.md
 COPY_OUTLINE = True     # 大纲 outline.md
