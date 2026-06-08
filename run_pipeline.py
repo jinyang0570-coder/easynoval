@@ -30,9 +30,6 @@ from api import BASE_DIR
 
 import config
 
-# ── Constants ──────────────────────────────────────────────────────
-STATE_FILE = BASE_DIR / "state.json"
-RESULTS_FILE = BASE_DIR / "results.tsv"
 CHAPTERS_DIR = BASE_DIR / "chapters"
 BRIEFS_DIR = BASE_DIR / "briefs"
 EDIT_LOGS_DIR = BASE_DIR / "edit_logs"
@@ -250,7 +247,10 @@ def get_total_chapters(state: dict) -> int:
         matches = re.findall(r'###\s*Ch(?:apter)?\s*(\d+)', text)
         if matches:
             return max(int(m) for m in matches)
-    return 24
+    # 从配置读取默认章数
+    if config.NOVEL_SCALE:
+        return config.NOVEL_SCALE_PRESETS[config.NOVEL_SCALE]["章数"]
+    return config.CUSTOM_CHAPTERS or 100
 
 
 # ── PHASE 1: FOUNDATION ────────────────────────────────────────────

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from api import call_writer, BASE_DIR
+import config
 
 CHAPTERS_DIR = BASE_DIR / "chapters"
 
@@ -60,28 +61,35 @@ def main():
     else:
         prev_tail = "(first chapter -- no previous)"
 
-    prompt = f"""Write Chapter {chapter_num}.
+    # ── 从配置读取每章字数 ──────────────────────────────────────
+    if config.NOVEL_SCALE:
+        preset = config.NOVEL_SCALE_PRESETS[config.NOVEL_SCALE]
+        words_target = preset["每章字数"]
+    else:
+        words_target = config.CUSTOM_WORDS_PER_CHAPTER or 5000
 
-VOICE DEFINITION (follow this exactly):
+    prompt = f"""写第 {chapter_num} 章。
+
+文风定义（严格遵循）：
 {voice}
 
-THIS CHAPTER'S OUTLINE (hit every beat):
+本章大纲（覆盖每个节拍）：
 {chapter_outline}
 
-NEXT CHAPTER'S OUTLINE (for continuity):
+下一章大纲（保持连贯）：
 {next_chapter}
 
-PREVIOUS CHAPTER'S ENDING (continue from here):
+上一章结尾（从此处续写）：
 {prev_tail}
 
-WORLD BIBLE (reference for worldbuilding details):
+世界观设定（参考世界构建细节）：
 {world}
 
-CHARACTER REGISTRY (reference for speech patterns and behavior):
+角色设定（参考说话方式和行为模式）：
 {characters}
 
-WRITING INSTRUCTIONS:
-1. 写出完整的章节。目标 ~3000 字。不要截断。
+写作要求：
+1. 写出完整的章节。目标 ~{words_target} 字。不要截断。
 2. 开头必须写 "# 第X章" 作为章节标题（X为阿拉伯或中文数字）。
 3. 第三人称有限视角，锁定在视角角色。
 4. 按顺序打出大纲中所有编号节拍。
@@ -95,7 +103,7 @@ WRITING INSTRUCTIONS:
 12. 从场景开始，不要以说明开头。以某个时刻结束，不要总结。
 13. 全部用中文写作。
 
-Write the chapter now. Full text, beginning to end.
+现在写出完整的章节。从头到尾。
 """
 
     print(f"Drafting Chapter {chapter_num}...", file=sys.stderr)

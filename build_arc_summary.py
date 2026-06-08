@@ -35,11 +35,11 @@ def main():
         opening, closing, dialogue = extract_key_passages(text)
 
         summary = call_writer(
-            f"Summarize this chapter in exactly 3 sentences. What happens, what changes, "
-            f"what question is left open.\n\nCHAPTER {ch}:\n{text}",
+            f"用恰好 3 句话概括这一章。发生了什么、改变了什么、"
+            f"留下了什么问题。\n\n第 {ch} 章:\n{text}",
             max_tokens=200, temperature=0.1,
-            system="You summarize novel chapters precisely. State what HAPPENS, what CHANGES, "
-                   "and what QUESTIONS are left open. No evaluation."
+            system="你精确概括小说章节。说明发生了什么、改变了什么、"
+                   "留下了什么问题。不要评价。"
         )
 
         entry = f"""### Chapter {ch} ({wc} words)

@@ -14,24 +14,24 @@ from api import call_writer, BASE_DIR
 
 
 def generate_directions(art_type, style, n, world):
-    prompt = f"""Generate {n} diverse art direction concepts for a fantasy novel.
+    prompt = f"""为一部中文网文生成 {n} 个不同的美术方向。
 
-Art type: {art_type}
-Visual style: {json.dumps(style)}
-World context: {world[:2000]}
+美术类型：{art_type}
+视觉风格：{json.dumps(style)}
+世界观背景：{world[:2000]}
 
-For each direction, provide:
-1. A one-line concept
-2. Medium/technique
-3. A detailed image prompt (50-100 words)
+每个方向需提供：
+1. 一句话概念
+2. 媒介/技法
+3. 详细的图像提示词（50-100 字）
 
-Respond with a JSON list:
-[{{"direction": "...", "concept": "...", "medium": "...", "prompt": "..."}}]
+用 JSON 列表回复：
+[{{"direction": "方向名称", "concept": "概念", "medium": "媒介", "prompt": "提示词"}}]
 """
 
     result = call_writer(prompt, max_tokens=3000, temperature=0.9,
-                         system="You are an art director for fantasy fiction. "
-                                "You generate specific, visual, mood-evoking art directions.")
+                         system="你是一位中文网文的艺术总监。"
+                                "你生成具体、有视觉感染力、能唤起氛围的美术方向。")
     result = result.strip()
     if result.startswith("```"):
         result = re.sub(r'^```\w*\n?', '', result)

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from api import call_writer, BASE_DIR
+import config
 
 
 def main():
@@ -29,7 +30,16 @@ def main():
                 voice_part2 = '\n'.join(voice_lines[i:])
                 break
 
-    prompt = f"""为这部中文网文构建完整章节大纲。目标：22-26 章，每章约 3000-4000 字。
+    # ── 从配置读取小说规模 ──────────────────────────────────────
+    if config.NOVEL_SCALE:
+        preset = config.NOVEL_SCALE_PRESETS[config.NOVEL_SCALE]
+        target_chapters = preset["章数"]
+        target_wpc = preset["每章字数"]
+    else:
+        target_chapters = config.CUSTOM_CHAPTERS or 100
+        target_wpc = config.CUSTOM_WORDS_PER_CHAPTER or 5000
+
+    prompt = f"""为这部中文网文构建完整章节大纲。目标约 {target_chapters} 章，每章约 {target_wpc} 字。
 
 种子创意：
 {seed}

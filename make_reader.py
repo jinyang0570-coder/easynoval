@@ -54,8 +54,8 @@ def get_novel_title(novel_dir: Path) -> str:
 def generate_txt(novel_dir: Path):
     """生成 .txt 纯文本章节（适合手机APP阅读）。"""
     chapters_dir = novel_dir / "chapters"
-    txt_dir = novel_dir / "txt"
-    txt_dir.mkdir(exist_ok=True)
+    txt_dir = config.TXT_DIR / novel_dir.name
+    txt_dir.mkdir(parents=True, exist_ok=True)
 
     files = sorted(chapters_dir.glob("ch_*.md"))
     for f in files:
@@ -195,6 +195,49 @@ document.addEventListener('keydown', function(e) {{
     print(f"  ✓ html: index.html → {novel_dir}")
 
 
+# ── 有声书 ──────────────────────────────────────────────────────
+
+def generate_audiobook(novel_dir: Path, voice: str = "zh-CN-XiaoxiaoNeural"):
+    """用 edge-tts 将小说 txt 章节转为 MP3 有声书。"""
+    import asyncio
+    import edge_tts
+
+    txt_dir = config.TXT_DIR / novel_dir.name
+    if not txt_dir.exists():
+        print(f"  ⚠ 未找到 txt 目录 ({txt_dir})，跳过有声书")
+        return
+
+    files = sorted(txt_dir.glob("ch_*.txt"))
+    if not files:
+        print(f"  ⚠ 没有 txt 章节文件，跳过有声书")
+        return
+
+    audiobook_dir = config.AUDIOBOOK_DIR / novel_dir.name
+    audiobook_dir.mkdir(parents=True, exist_ok=True)
+
+    async def _run():
+        for f in files:
+            text = f.read_text(encoding="utf-8").strip()
+            if not text:
+                continue
+            out = audiobook_dir / f.name.replace(".txt", ".mp3")
+            if out.exists():
+                continue  # 已生成则跳过
+            communicate = edge_tts.Communicate(text, voice)
+            await communicate.save(str(out))
+            size_kb = out.stat().st_size / 1024
+            print(f"    ✓ {f.name} → {out.name} ({size_kb:.0f} KB)")
+
+    existing = list(audiobook_dir.glob("ch_*.mp3"))
+    if len(existing) == len(files):
+        print(f"  ✓ 有声书已是最新 ({len(existing)} 章)")
+        return
+
+    print(f"  🎧 生成有声书 (语音: {voice})...")
+    asyncio.run(_run())
+    print(f"  ✓ 有声书: {len(files)} 章 → {audiobook_dir}")
+
+
 # ── 主逻辑 ────────────────────────────────────────────────────────
 
 def process_novel(novel_dir: Path):
@@ -210,6 +253,8 @@ def process_novel(novel_dir: Path):
             generate_txt(novel_dir)
         elif fmt == "html":
             generate_html(novel_dir)
+        elif fmt == "audiobook":
+            generate_audiobook(novel_dir)
         # "md" 格式不需要转换，原本就是 .md
 
 

@@ -22,10 +22,11 @@ from api import call_review, REVIEW_MODEL, BASE_DIR, API_BASE
 CHAPTERS_DIR = BASE_DIR / "chapters"
 LOGS_DIR = BASE_DIR / "edit_logs"
 
-REVIEW_PROMPT = """Read the below novel, "{title}". Review it first as a literary critic
-(like a newspaper book review) and then as a professor of fiction. In the later review,
-give specific, actionable suggestions for any defects you find. Be fair but honest.
-You don't *have* to find defects.
+REVIEW_PROMPT = """请阅读以下小说《{title}》。
+首先以文学评论家的身份审阅（像报刊书评那样），
+然后以小说写作教授的视角审阅。在后者的审阅中，
+对发现的任何问题给出具体、可操作的修改建议。
+要公正但诚实。不一定非得找出问题。
 
 {manuscript}"""
 

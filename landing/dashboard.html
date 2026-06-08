@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>easynoval 创作工作室</title>
+<style>
+/* ── CSS Variables ──────────────────────────────────────────── */
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2333;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --yellow: #d29922;
+  --red: #f85149;
+  --purple: #bc8cff;
+  --orange: #f0883e;
+  --radius: 8px;
+  --sidebar-w: 220px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* ── Header ──────────────────────────────────────────────────── */
+.header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.header h1 { font-size: 18px; font-weight: 700; color: var(--accent); }
+.header .subtitle { color: var(--text-dim); font-size: 12px; }
+.header .spacer { flex: 1; }
+.header .status-dot {
+  width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px;
+}
+.header .status-dot.running { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.header .status-dot.idle { background: var(--text-dim); }
+
+/* ── Layout ──────────────────────────────────────────────────── */
+.app { display: flex; flex: 1; overflow: hidden; }
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w); background: var(--surface);
+  border-right: 1px solid var(--border); padding: 8px 0;
+  overflow-y: auto; flex-shrink: 0; display: flex; flex-direction: column;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; cursor: pointer; transition: 0.15s;
+  font-size: 14px; color: var(--text-dim); border-left: 3px solid transparent;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(88,166,255,0.06); color: var(--text); }
+.nav-item.active { background: rgba(88,166,255,0.1); color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+.nav-item .ico { font-size: 16px; width: 20px; text-align: center; }
+.nav-divider { height: 1px; background: var(--border); margin: 8px 16px; }
+.nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); padding: 8px 18px 4px; }
+
+/* ── Main ────────────────────────────────────────────────────── */
+.main { flex: 1; overflow-y: auto; padding: 20px 28px; }
+.page { display: none; }
+.page.active { display: block; }
+.page h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.page .desc { color: var(--text-dim); font-size: 13px; margin-bottom: 20px; }
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+}
+.card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.card-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ── Stats ───────────────────────────────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; text-align: center;
+}
+.stat-card .val { font-size: 26px; font-weight: 700; color: var(--accent); }
+.stat-card .lbl { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.stat-card .val.green { color: var(--green); }
+.stat-card .val.yellow { color: var(--yellow); }
+.stat-card .val.red { color: var(--red); }
+.stat-card .val.purple { color: var(--purple); }
+
+/* ── Progress ────────────────────────────────────────────────── */
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 8px 0; }
+.progress-bar .fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s; }
+.progress-bar .fill.green { background: var(--green); }
+.progress-bar .fill.yellow { background: var(--yellow); }
+.phase-steps { display: flex; gap: 0; margin: 16px 0; }
+.phase-step {
+  flex: 1; text-align: center; padding: 10px 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; color: var(--text-dim); position: relative;
+}
+.phase-step:first-child { border-radius: 6px 0 0 6px; }
+.phase-step:last-child { border-radius: 0 6px 6px 0; }
+.phase-step+.phase-step { border-left: 0; }
+.phase-step.done { background: rgba(63,185,80,0.1); border-color: var(--green); color: var(--green); }
+.phase-step.active { background: rgba(88,166,255,0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.phase-step .step-icon { display: block; font-size: 16px; margin-bottom: 4px; }
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn {
+  padding: 7px 16px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--text); cursor: pointer;
+  font-size: 13px; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.15); }
+.btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.green:hover { filter: brightness(1.15); }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.btn.danger:hover { background: var(--red); color: #fff; }
+.btn.sm { padding: 4px 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Log ─────────────────────────────────────────────────────── */
+.log-panel {
+  background: #010409; border: 1px solid var(--border); border-radius: 6px;
+  padding: 12px; font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  font-size: 12px; line-height: 1.6; max-height: 300px; overflow-y: auto;
+  white-space: pre-wrap;
+}
+.log-panel .info { color: var(--text-dim); }
+.log-panel .ok { color: var(--green); }
+.log-panel .warn { color: var(--yellow); }
+.log-panel .err { color: var(--red); }
+
+/* ── Seed list ───────────────────────────────────────────────── */
+.seed-list { list-style: none; }
+.seed-item {
+  padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px;
+  margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+  display: flex; align-items: center; gap: 12px;
+}
+.seed-item:hover { border-color: var(--accent); background: rgba(88,166,255,0.04); }
+.seed-item.selected { border-color: var(--accent); background: rgba(88,166,255,0.1); }
+.seed-item .idx { color: var(--text-dim); font-size: 12px; min-width: 28px; }
+.seed-item .title { flex: 1; font-size: 14px; }
+.seed-item .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+.seed-item .badge.used { background: rgba(63,185,80,0.15); color: var(--green); }
+.seed-item .badge.unused { background: rgba(210,153,22,0.15); color: var(--yellow); }
+.seed-detail {
+  display: none; margin-top: 8px; padding: 12px;
+  background: var(--surface2); border-radius: 6px; font-size: 13px; line-height: 1.7;
+  white-space: pre-wrap; max-height: 400px; overflow-y: auto;
+}
+.seed-detail.show { display: block; }
+
+/* ── Config toggles ──────────────────────────────────────────── */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: 0; }
+.toggle-row .info { flex: 1; }
+.toggle-row .info .name { font-size: 14px; font-weight: 500; }
+.toggle-row .info .desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.toggle {
+  width: 40px; height: 22px; border-radius: 11px; border: 0;
+  cursor: pointer; transition: 0.2s; position: relative; flex-shrink: 0;
+  background: var(--border);
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  transition: 0.2s;
+}
+.toggle.on::after { left: 20px; }
+
+/* ── Preset cards ────────────────────────────────────────────── */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.preset-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; cursor: pointer; transition: 0.15s; text-align: center;
+}
+.preset-card:hover { border-color: var(--accent); }
+.preset-card.selected { border-color: var(--accent); background: rgba(88,166,255,0.08); }
+.preset-card h4 { font-size: 15px; margin-bottom: 8px; }
+.preset-card .detail { font-size: 12px; color: var(--text-dim); line-height: 1.8; }
+
+/* ── Tabs ────────────────────────────────────────────────────── */
+.tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 8px 18px; cursor: pointer; font-size: 13px;
+  border-bottom: 2px solid transparent; color: var(--text-dim); transition: 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── Modal ───────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 100; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px; max-width: 600px; width: 90%;
+  max-height: 80vh; overflow-y: auto;
+}
+.modal h3 { font-size: 16px; margin-bottom: 12px; }
+.modal .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Mermaid Flow ────────────────────────────────────────────── */
+.flow-container {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; overflow-x: auto;
+  min-height: 300px;
+}
+
+/* ── Chapter list ────────────────────────────────────────────── */
+.chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.chapter-card {
+  border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px;
+  cursor: pointer; transition: 0.15s;
+}
+.chapter-card:hover { border-color: var(--accent); }
+.chapter-card .ch-num { color: var(--accent); font-weight: 600; font-size: 13px; }
+.chapter-card .ch-title { font-size: 13px; color: var(--text-dim); }
+.chapter-preview {
+  display: none; margin-top: 12px;
+  background: #010409; border: 1px solid var(--border); border-radius: 6px;
+  padding: 16px; font-size: 14px; line-height: 1.8; white-space: pre-wrap;
+  max-height: 500px; overflow-y: auto;
+}
+.chapter-preview.show { display: block; }
+
+/* ── Utilities ───────────────────────────────────────────────── */
+.flex { display: flex; }
+.gap-2 { gap: 8px; }
+.gap-4 { gap: 16px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mr-2 { margin-right: 8px; }
+.hidden { display: none !important; }
+.text-dim { color: var(--text-dim); }
+.text-sm { font-size: 13px; }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-center { text-align: center; }
+.w-full { width: 100%; }
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .novel-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; cursor: pointer; transition: 0.15s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+  }
+  .novel-item:hover { background: rgba(88,166,255,0.08); }
+  .novel-item.active { background: rgba(88,166,255,0.12); border-left-color: var(--accent); color: var(--accent); }
+  .novel-item .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .novel-item .dot.done { background: var(--green); }
+  .novel-item .dot.partial { background: var(--yellow); }
+  .novel-item .dot.empty { background: var(--border); }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .card-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* Phase buttons */
+  .phase-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px 20px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); cursor: pointer;
+    transition: 0.2s; font-size: 13px; min-width: 100px;
+  }
+  .phase-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(88,166,255,0.08); }
+  .phase-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .phase-btn .icon { font-size: 20px; }
+  .phase-btn .badge {
+    font-size: 10px; padding: 1px 6px; border-radius: 8px;
+    background: var(--border); color: var(--text-dim);
+  }
+  .phase-btn .badge.done { background: rgba(63,185,80,0.2); color: var(--green); }
+  .phase-btn .badge.running { background: rgba(210,153,34,0.2); color: var(--yellow); }
+
+  /* Chapter list */
+  .chapter-list { list-style: none; }
+  .chapter-list li {
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; transition: 0.15s; font-size: 14px;
+  }
+  .chapter-list li:hover { background: rgba(88,166,255,0.06); }
+  .chapter-list .status { font-size: 12px; }
+  .chapter-list .status.ok { color: var(--green); }
+  .chapter-list .status.pending { color: var(--text-dim); }
+
+  /* Chapter preview */
+  .preview {
+    background: #010409; border: 1px solid var(--border);
+    border-radius: 6px; padding: 16px; margin-top: 12px;
+    font-size: 14px; line-height: 1.8; white-space: pre-wrap;
+    max-height: 400px; overflow-y: auto; display: none;
+  }
+  .preview.show { display: block; }
+
+  /* Log panel */
+  .log-panel {
+    background: #010409; border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px; font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 12px; line-height: 1.6; max-height: 250px; overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .log-panel .info { color: var(--text-dim); }
+  .log-panel .ok { color: var(--green); }
+  .log-panel .warn { color: var(--yellow); }
+  .log-panel .err { color: var(--red); }
+
+  /* Buttons */
+  .btn {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); cursor: pointer;
+    font-size: 13px; transition: 0.2s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.15); }
+  .btn.danger { border-color: var(--red); color: var(--red); }
+  .btn.danger:hover { background: var(--red); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 8px 16px; cursor: pointer; font-size: 14px;
+    border-bottom: 2px solid transparent; color: var(--text-dim); transition: 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 4px; background: var(--border); border-radius: 2px;
+    overflow: hidden; margin: 4px 0;
+  }
+  .progress-bar .fill {
+    height: 100%; background: var(--accent); border-radius: 2px;
+    transition: width 0.5s;
+  }
+
+  /* Summary grid */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px; text-align: center;
+  }
+  .stat-card .value { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .stat-card .label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Misc */
+  .flex { display: flex; }
+  .gap-2 { gap: 8px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .mt-2 { margin-top: 8px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .hidden { display: none; }
+  .text-dim { color: var(--text-dim); }
+  .text-sm { font-size: 13px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>✦ easynoval</h1>
+  <span class="subtitle">AI 小说创作工作室</span>
+  <span class="spacer"></span>
+  <span style="font-size:13px">
+    <span class="status-dot idle" id="srvDot"></span>
+    <span id="srvStatus">就绪</span>
+  </span>
+</div>
+
+<div class="app">
+
+<!-- ─── Sidebar ─── -->
+<nav class="sidebar">
+  <div class="nav-label">创作管线</div>
+  <div class="nav-item active" data-page="dashboard"><span class="ico">📊</span>总览</div>
+  <div class="nav-item" data-page="seeds"><span class="ico">🌱</span>种子管理</div>
+  <div class="nav-item" data-page="config"><span class="ico">⚙️</span>创作配置</div>
+  <div class="nav-item" data-page="pipeline"><span class="ico">▶️</span>运行管线</div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-label">内容查看</div>
+  <div class="nav-item" data-page="chapters"><span class="ico">📖</span>章节浏览</div>
+  <div class="nav-item" data-page="flow"><span class="ico">🔀</span>剧情流程</div>
+  <div class="nav-item" data-page="novels"><span class="ico">📚</span>作品库</div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-label">增强模块</div>
+  <div class="nav-item" data-page="enhancements"><span class="ico">🧩</span>插件管理</div>
+</nav>
+
+<!-- ─── Main Content ─── -->
+<main class="main">
+
+<!-- ═══ 总览 ═══ -->
+<div class="page active" id="page-dashboard">
+  <h2>📊 创作总览</h2>
+  <p class="desc">管线状态与统计信息</p>
+
+  <div class="stat-grid" id="dashStats">
+    <div class="stat-card"><div class="val" id="dashPhase">-</div><div class="lbl">当前阶段</div></div>
+    <div class="stat-card"><div class="val" id="dashScore">-</div><div class="lbl">综合评分</div></div>
+    <div class="stat-card"><div class="val" id="dashChapters">-</div><div class="lbl">章节进度</div></div>
+    <div class="stat-card"><div class="val" id="dashWords">-</div><div class="lbl">总字数</div></div>
+    <div class="stat-card"><div class="val green" id="dashSeeds">-</div><div class="lbl">种子库</div></div>
+    <div class="stat-card"><div class="val purple" id="dashIter">-</div><div class="lbl">迭代次数</div></div>
+  </div>
+
+  <div class="card">
+    <h3>📈 阶段进度</h3>
+    <div class="phase-steps" id="phaseSteps">
+      <div class="phase-step" data-phase="foundation"><span class="step-icon">🌍</span>世界观</div>
+      <div class="phase-step" data-phase="drafting"><span class="step-icon">✍️</span>撰写</div>
+      <div class="phase-step" data-phase="revision"><span class="step-icon">🔄</span>修改</div>
+      <div class="phase-step" data-phase="export"><span class="step-icon">📦</span>导出</div>
+    </div>
+    <div class="progress-bar"><div class="fill" id="dashProgress" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📝 近期日志</h3>
+    <div class="log-panel" id="dashLog"><span class="info">等待管线启动...</span></div>
+  </div>
+</div>
+
+<!-- ═══ 种子管理 ═══ -->
+<div class="page" id="page-seeds">
+  <h2>🌱 种子管理</h2>
+  <p class="desc">浏览种子库、生成新种子、选择创作起点</p>
+
+  <div class="flex gap-2 mb-2">
+    <button class="btn primary" onclick="generateSeeds()">🎲 生成新种子</button>
+    <button class="btn" onclick="refreshSeeds()">🔄 刷新列表</button>
+    <button class="btn" onclick="showRiffModal()">💡 基于想法发散</button>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn green" id="btnUseSeed" disabled onclick="useSelectedSeed()">✅ 选用创作</button>
+  </div>
+
+  <div id="seedCount" class="text-sm text-dim mb-2"></div>
+  <div id="seedList"></div>
+  <div id="seedDetail" class="seed-detail"></div>
+</div>
+
+<!-- ═══ 创作配置 ═══ -->
+<div class="page" id="page-config">
+  <h2>⚙️ 创作配置</h2>
+  <p class="desc">设定小说规模和写作参数</p>
+
+  <div class="card">
+    <h3>📏 小说规模</h3>
+    <p class="text-sm text-dim mb-2">选择预设模板，或下方自定义参数</p>
+    <div class="preset-grid" id="presetGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>✏️ 自定义参数</h3>
+    <p class="text-sm text-dim mb-2">不选预设时，填写任意两项即可</p>
+    <div class="flex gap-4" style="flex-wrap:wrap">
+      <div><label class="text-sm text-dim">目标总字数</label><br><input type="number" id="cfgWords" style="margin-top:4px;padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);width:160px" placeholder="如 500000"></div>
+      <div><label class="text-sm text-dim">目标章数</label><br><input type="number" id="cfgChapters" style="margin-top:4px;padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);width:140px" placeholder="如 100"></div>
+      <div><label class="text-sm text-dim">每章字数</label><br><input type="number" id="cfgWpc" style="margin-top:4px;padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);width:140px" placeholder="如 5000"></div>
+    </div>
+    <div class="mt-2"><button class="btn primary sm" onclick="saveConfig()">💾 保存配置</button> <span id="cfgStatus" class="text-sm text-dim"></span></div>
+  </div>
+</div>
+
+<!-- ═══ 运行管线 ═══ -->
+<div class="page" id="page-pipeline">
+  <h2>▶️ 运行管线</h2>
+  <p class="desc">启动和控制小说生成管线</p>
+
+  <div class="card">
+    <h3>🎯 管线控制</h3>
+    <div class="flex gap-2" style="flex-wrap:wrap">
+      <button class="btn primary" onclick="runPipeline('full')">🚀 完整管线 --from-scratch</button>
+      <button class="btn" onclick="runPipeline('foundation')">🌍 仅世界观</button>
+      <button class="btn" onclick="runPipeline('drafting')">✍️ 仅撰写</button>
+      <button class="btn" onclick="runPipeline('revision')">🔄 仅修改</button>
+      <button class="btn" onclick="runPipeline('export')">📦 仅导出</button>
+      <button class="btn danger" onclick="runPipeline('stop')">⏹ 停止</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 实时日志</h3>
+    <div class="log-panel" id="pipelineLog" style="max-height:450px"><span class="info">等待启动...</span></div>
+  </div>
+</div>
+
+<!-- ═══ 章节浏览 ═══ -->
+<div class="page" id="page-chapters">
+  <h2>📖 章节浏览</h2>
+  <p class="desc">阅读已生成的章节内容</p>
+
+  <div class="flex gap-2 mb-2" style="flex-wrap:wrap;align-items:center">
+    <span class="text-dim text-sm">选择作品：</span>
+    <select id="chNovelSelect" style="padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text)" onchange="loadChapterList()">
+      <option value="">-- 请选择 --</option>
+    </select>
+    <button class="btn sm" onclick="refreshNovelList()">🔄</button>
+    <span class="text-dim text-sm" id="chInfo"></span>
+  </div>
+  <div id="chapterGrid" class="chapter-grid"></div>
+  <div id="chapterPreview" class="chapter-preview"></div>
+</div>
+
+<!-- ═══ 剧情流程 ═══ -->
+<div class="page" id="page-flow">
+  <h2>🔀 剧情趋势图</h2>
+  <p class="desc">小说剧情发展流程图（需先完成 foundation 阶段）</p>
+
+  <div class="flex gap-2 mb-2">
+    <button class="btn primary" onclick="generateFlow()">🔄 生成流程图</button>
+    <span id="flowStatus" class="text-sm text-dim items-center" style="display:flex"></span>
+  </div>
+  <div class="flow-container" id="flowContainer">
+    <p class="text-dim text-center" style="padding:40px">点击"生成流程图"查看剧情发展趋势</p>
+  </div>
+</div>
+
+<!-- ═══ 作品库 ═══ -->
+<div class="page" id="page-novels">
+  <h2>📚 作品库</h2>
+  <p class="desc">管理已生成的小说作品</p>
+  <div id="novelListPage"></div>
+</div>
+
+<!-- ═══ 增强模块 ═══ -->
+<div class="page" id="page-enhancements">
+  <h2>🧩 增强模块</h2>
+  <p class="desc">可插拔的写作增强功能，默认关闭，按需开启</p>
+  <div class="card" id="enhancementList"></div>
+</div>
+
+</main>
+</div>
+
+<!-- ═══ Modal: Riff ═══ -->
+<div class="modal-overlay" id="riffModal">
+  <div class="modal">
+    <h3>💡 基于想法发散</h3>
+    <p class="text-sm text-dim mb-2">输入你的核心想法，AI 将生成 5 个变体</p>
+    <textarea id="riffInput" style="width:100%;min-height:80px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px" placeholder="比如：一个能看见死亡倒计时的快递员..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('riffModal')">取消</button>
+      <button class="btn primary" onclick="doRiff()">生成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: Seed detail ═══ -->
+<div class="modal-overlay" id="seedModal">
+  <div class="modal">
+    <h3 id="seedModalTitle">种子详情</h3>
+    <div id="seedModalBody" style="font-size:14px;line-height:1.8;white-space:pre-wrap"></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('seedModal')">关闭</button>
+      <button class="btn green" id="seedModalUse" onclick="useModalSeed()">✅ 选用创作</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  Navigation
+// ═══════════════════════════════════════════════════════════════════
+document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('page-' + el.dataset.page).classList.add('active');
+    const p = el.dataset.page;
+    if (p === 'seeds' && !document.getElementById('seedList').dataset.loaded) refreshSeeds();
+    if (p === 'config') loadConfig();
+    if (p === 'enhancements') loadEnhancements();
+    if (p === 'novels') refreshNovelList();
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  API Helpers
+// ═══════════════════════════════════════════════════════════════════
+async function api(url, opts={}) {
+  const r = await fetch(url, {
+    headers: {'Content-Type':'application/json',...opts.headers},
+    ...opts
+  });
+  if (opts.raw) return r;
+  return r.json();
+}
+function escHtml(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ═══════════════════════════════════════════════════════════════════
+//  Dashboard
+// ═══════════════════════════════════════════════════════════════════
+async function refreshDashboard() {
+  try {
+    const state = await api('/api/pipeline/state');
+    document.getElementById('dashPhase').textContent = state.phase || 'idle';
+    document.getElementById('dashScore').textContent = (state.foundation_score || state.novel_score || '-') + '';
+    document.getElementById('dashChapters').textContent = (state.chapters_drafted||0) + '/' + (state.chapters_total||'?');
+    document.getElementById('dashWords').textContent = state.total_words ? (state.total_words/10000).toFixed(1)+'w' : '-';
+    document.getElementById('dashIter').textContent = (state.iteration||0) + '';
+
+    try { const seeds = await api('/api/seeds'); document.getElementById('dashSeeds').textContent = (seeds.total||0)+''; } catch(e) {}
+
+    const phases = ['foundation','drafting','revision','export'];
+    const phaseOrder = state.phase_order || phases;
+    const curPhase = state.phase || 'idle';
+    const curIdx = phaseOrder.indexOf(curPhase);
+    document.querySelectorAll('.phase-step').forEach(el => {
+      const idx = phaseOrder.indexOf(el.dataset.phase);
+      el.classList.toggle('done', idx >= 0 && idx < curIdx);
+      el.classList.toggle('active', el.dataset.phase === curPhase);
+    });
+
+    const pct = curPhase === 'complete' ? 100 : curPhase === 'idle' ? 0 : Math.min(95, ((curIdx+1)/phases.length)*100);
+    document.getElementById('dashProgress').style.width = pct + '%';
+  } catch(e) {}
+}
+refreshDashboard();
+setInterval(refreshDashboard, 5000);
+
+// ═══════════════════════════════════════════════════════════════════
+//  Seed Manager
+// ═══════════════════════════════════════════════════════════════════
+async function refreshSeeds() {
+  const list = document.getElementById('seedList');
+  list.dataset.loaded = '1';
+  document.getElementById('seedDetail').classList.remove('show');
+  document.getElementById('btnUseSeed').disabled = true;
+
+  try {
+    const data = await api('/api/seeds');
+    const seeds = data.seeds || [];
+    document.getElementById('seedCount').textContent = `📚 种子库共 ${data.total||seeds.length} 个种子`;
+    if (!seeds.length) {
+      list.innerHTML = '<p class="text-dim text-center" style="padding:20px">📭 种子库为空，点击"生成新种子"开始</p>';
+      return;
+    }
+    list.innerHTML = seeds.map((s, i) => `
+      <div class="seed-item" onclick="selectSeed(${i})">
+        <span class="idx">#${i+1}</span>
+        <span class="title">${escHtml(s.title||'未命名')}</span>
+        <span class="badge ${s.used?'used':'unused'}">${s.used?'✅ 已用':'⏳ 未用'}</span>
+        <span class="text-dim text-sm">${(s.created_at||'').slice(0,10)}</span>
+      </div>
+    `).join('');
+  } catch(e) {
+    list.innerHTML = `<p class="text-red">❌ 加载失败: ${e.message}</p>`;
+  }
+}
+
+let _seedIdx = -1;
+function selectSeed(idx) {
+  _seedIdx = idx;
+  document.querySelectorAll('.seed-item').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.seed-item')[idx]?.classList.add('selected');
+  document.getElementById('btnUseSeed').disabled = false;
+}
+
+async function generateSeeds() {
+  document.getElementById('seedList').innerHTML = '<p class="text-dim text-center" style="padding:20px">⏳ 正在生成 10 个种子概念...</p>';
+  try { await api('/api/seeds/generate', {method:'POST'}); await refreshSeeds(); }
+  catch(e) { document.getElementById('seedList').innerHTML = `<p class="text-red">❌ ${e.message}</p>`; }
+}
+
+function showRiffModal() { document.getElementById('riffModal').classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+async function doRiff() {
+  const idea = document.getElementById('riffInput').value.trim();
+  if (!idea) return;
+  closeModal('riffModal');
+  document.getElementById('seedList').innerHTML = '<p class="text-dim text-center" style="padding:20px">⏳ 正在发散...</p>';
+  try {
+    await api('/api/seeds/riff', {method:'POST', body:JSON.stringify({idea})});
+    await refreshSeeds();
+    document.getElementById('riffInput').value = '';
+  } catch(e) { document.getElementById('seedList').innerHTML = `<p class="text-red">❌ ${e.message}</p>`; }
+}
+
+async function useSelectedSeed() {
+  if (_seedIdx < 0) return;
+  try {
+    const data = await api('/api/seeds');
+    const seed = (data.seeds||[])[_seedIdx];
+    if (!seed) return;
+    await api('/api/seeds/use', {method:'POST', body:JSON.stringify({index:_seedIdx})});
+    alert(`✅ 已选用"${seed.title}"并写入 seed.txt！`);
+  } catch(e) { alert('❌ '+e.message); }
+}
+function useModalSeed() { closeModal('seedModal'); useSelectedSeed(); }
+
+// ═══════════════════════════════════════════════════════════════════
+//  Config
+// ═══════════════════════════════════════════════════════════════════
+async function loadConfig() {
+  try {
+    const cfg = await api('/api/config');
+    const presets = cfg.presets || {};
+    const cur = cfg.novel_scale || '长篇';
+    document.getElementById('presetGrid').innerHTML = Object.entries(presets).map(([name, p]) => `
+      <div class="preset-card ${name===cur?'selected':''}" onclick="selectPreset('${name}')">
+        <h4>${name}</h4>
+        <div class="detail">${(p['总字数']/10000).toFixed(0)} 万字<br>${p['章数']} 章 · ${p['每章字数']} 字/章</div>
+      </div>
+    `).join('');
+    document.getElementById('cfgWords').value = cfg.custom_total_words || '';
+    document.getElementById('cfgChapters').value = cfg.custom_chapters || '';
+    document.getElementById('cfgWpc').value = cfg.custom_wpc || '';
+  } catch(e) {}
+}
+function selectPreset(name) {
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+  event.target.closest('.preset-card').classList.add('selected');
+  api('/api/config', {method:'POST', body:JSON.stringify({novel_scale: name})});
+}
+async function saveConfig() {
+  await api('/api/config', {method:'POST', body:JSON.stringify({
+    custom_total_words: parseInt(document.getElementById('cfgWords').value)||null,
+    custom_chapters: parseInt(document.getElementById('cfgChapters').value)||null,
+    custom_wpc: parseInt(document.getElementById('cfgWpc').value)||null,
+  })});
+  document.getElementById('cfgStatus').textContent = '✅ 已保存';
+  setTimeout(() => document.getElementById('cfgStatus').textContent = '', 2000);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  Pipeline Runner
+// ═══════════════════════════════════════════════════════════════════
+let TASK_ID = null, TASK_POLLER = null;
+
+async function runPipeline(action) {
+  const log = document.getElementById('pipelineLog');
+  if (action === 'stop') { log.innerHTML += '\n<span class="warn">⏹ 停止请求已发送</span>'; return; }
+  const scripts = {
+    full: 'run_pipeline.py --from-scratch',
+    foundation: 'run_pipeline.py --phase foundation',
+    drafting: 'run_pipeline.py --phase drafting',
+    revision: 'run_pipeline.py --phase revision',
+    export: 'run_pipeline.py --phase export',
+  };
+  const script = scripts[action];
+  log.innerHTML = `<span class="info">⏳ 启动: ${script}</span>\n`;
+  try {
+    const data = await api('/api/pipeline/run', {method:'POST', body:JSON.stringify({script, phase:action})});
+    TASK_ID = data.task_id;
+    if (TASK_POLLER) clearInterval(TASK_POLLER);
+    TASK_POLLER = setInterval(async () => {
+      try {
+        const task = await api(`/api/pipeline/task/${TASK_ID}`);
+        if (task.logs && task.logs.length) {
+          log.innerHTML = task.logs.map(l => {
+            if (l.includes('ERROR')||l.includes('Error')||l.includes('❌')) return `<span class="err">${escHtml(l)}</span>`;
+            if (l.includes('WARNING')||l.includes('⚠️')) return `<span class="warn">${escHtml(l)}</span>`;
+            if (l.includes('✅')||l.includes('complete')||l.includes('done')) return `<span class="ok">${escHtml(l)}</span>`;
+            return escHtml(l);
+          }).join('\n');
+          log.scrollTop = log.scrollHeight;
+        }
+        if (task.status === 'completed') {
+          log.innerHTML += '\n<span class="ok">✅ 任务完成</span>';
+          clearInterval(TASK_POLLER); TASK_POLLER = null; refreshDashboard();
+        } else if (task.status === 'failed') {
+          log.innerHTML += `\n<span class="err">❌ 任务失败 (exit ${task.exit_code})</span>`;
+          clearInterval(TASK_POLLER); TASK_POLLER = null;
+        }
+      } catch(e) {}
+    }, 1000);
+  } catch(e) { log.innerHTML += `\n<span class="err">❌ ${e.message}</span>`; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  Chapters & Novels
+// ═══════════════════════════════════════════════════════════════════
+async function refreshNovelList() {
+  try {
+    const novels = await api('/api/novels');
+    const sel = document.getElementById('chNovelSelect');
+    sel.innerHTML = '<option value="">-- 请选择 --</option>' + novels.map(n => `<option value="${escHtml(n.name)}">${escHtml(n.name)}</option>`).join('');
+    const list = document.getElementById('novelListPage');
+    list.innerHTML = !novels.length ? '<p class="text-dim text-center" style="padding:20px">📭 还没有作品</p>' :
+      novels.map(n => `<div class="card"><div class="flex items-center justify-between"><div><strong>${escHtml(n.name)}</strong></div><div class="text-sm text-dim">${n.chapterCount||0} 章</div></div></div>`).join('');
+  } catch(e) {}
+}
+
+async function loadChapterList() {
+  const name = document.getElementById('chNovelSelect').value;
+  const grid = document.getElementById('chapterGrid');
+  const preview = document.getElementById('chapterPreview');
+  preview.classList.remove('show'); preview.innerHTML = '';
+  if (!name) { grid.innerHTML = ''; document.getElementById('chInfo').textContent = ''; return; }
+  try {
+    const data = await api(`/api/chapters/${encodeURIComponent(name)}`);
+    const chs = data.chapters || [];
+    document.getElementById('chInfo').textContent = `${chs.length} 章`;
+    grid.innerHTML = chs.map((ch, i) => `<div class="chapter-card" onclick="loadChapter('${encodeURIComponent(name)}','${escHtml(ch.filename)}')"><div class="ch-num">第 ${i+1} 章</div><div class="ch-title">${escHtml(ch.filename)}</div></div>`).join('');
+  } catch(e) { grid.innerHTML = `<p class="text-red">❌ ${e.message}</p>`; }
+}
+
+async function loadChapter(novel, filename) {
+  const preview = document.getElementById('chapterPreview');
+  preview.classList.add('show'); preview.innerHTML = '<span class="text-dim">⏳ 加载中...</span>';
+  try {
+    const r = await api(`/api/chapter/${novel}/${filename}`, {raw:true});
+    const text = await r.text();
+    // Try JSON parse - if it's a JSON error response, show it
+    try { const j = JSON.parse(text); if (j.content) { preview.innerHTML = escHtml(j.content); return; } if (j.error) { preview.innerHTML = `<span class="text-red">❌ ${j.error}</span>`; return; } } catch(e) {}
+    preview.innerHTML = escHtml(text);
+  } catch(e) { preview.innerHTML = `<span class="text-red">❌ ${e.message}</span>`; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  Plot Flow
+// ═══════════════════════════════════════════════════════════════════
+async function generateFlow() {
+  const container = document.getElementById('flowContainer');
+  document.getElementById('flowStatus').textContent = '⏳ 生成中...';
+  try {
+    const r = await api('/api/plot/flow', {raw:true});
+    container.innerHTML = await r.text();
+    document.getElementById('flowStatus').textContent = '✅ 已生成';
+  } catch(e) { container.innerHTML = `<p class="text-red">❌ ${e.message}</p>`; document.getElementById('flowStatus').textContent = ''; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  Enhancements
+// ═══════════════════════════════════════════════════════════════════
+async function loadEnhancements() {
+  try {
+    const data = await api('/api/enhancements');
+    document.getElementById('enhancementList').innerHTML = Object.entries(data.modules||{}).map(([key, mod]) => `
+      <div class="toggle-row">
+        <div class="info"><div class="name">${escHtml(mod.label||key)}</div><div class="desc">${escHtml(mod.desc||'')}</div></div>
+        <button class="toggle ${mod.enabled?'on':''}" onclick="toggleEnhancement('${key}')"></button>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+async function toggleEnhancement(key) {
+  await api('/api/enhancements/toggle', {method:'POST', body:JSON.stringify({key})});
+  loadEnhancements();
+}
+</script>
+</body>
+</html>
+</html>

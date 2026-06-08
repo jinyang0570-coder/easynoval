@@ -28,29 +28,29 @@ def cmd_style():
     if outline.exists():
         title = outline.read_text(encoding="utf-8").split("\n")[0].lstrip("# ").strip()
 
-    prompt = f"""You are an art director designing the visual identity for a fantasy novel.
+    prompt = f"""你是一位为中文网文设计视觉形象的艺术总监。
 
-NOVEL TITLE: {title}
+小说名称：{title}
 
-WORLD DESCRIPTION (excerpts):
+世界观描述（节选）：
 {world}
 
-VOICE/TONE:
+文风/基调：
 {voice}
 
-Define a VISUAL STYLE for all art in this novel. Output valid JSON:
+定义这部小说的整体视觉风格。用有效 JSON 输出：
 {{
-  "art_style": "one sentence describing illustration style",
-  "color_palette": "5-7 specific colors",
-  "texture": "dominant visual texture",
-  "mood": "visual mood",
-  "reference_artists": "2-3 real artists whose style approximates this",
-  "cover_concept": "specific cover image concept"
+  "art_style": "一句话描述插画风格",
+  "color_palette": "5-7 种具体颜色",
+  "texture": "主导视觉质感",
+  "mood": "视觉氛围",
+  "reference_artists": "2-3 位风格接近的艺术家",
+  "cover_concept": "具体的封面图像概念"
 }}
 """
 
     result = call_writer(prompt, max_tokens=2000, temperature=0.7,
-                         system="You are an art director for fantasy fiction.")
+                         system="你是一位中文网文的艺术总监。")
     result = result.strip()
     if result.startswith("```"):
         import re

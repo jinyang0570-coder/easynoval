@@ -15,53 +15,52 @@ from api import call_llm, JUDGE_MODEL, BASE_DIR
 
 READERS = {
     "editor": {
-        "name": "The Editor",
-        "system": "You are a senior fiction editor at a major publishing house. "
-                   "You've edited 200+ novels. You care about prose texture, subtext, "
-                   "sentence-level craft, and whether the voice is consistent and earned. "
-                   "You respond with valid JSON only.",
+        "name": "编辑",
+        "system": "你是一家大型出版社的资深小说编辑。"
+                   "你编辑过 200+ 部小说。你在意文本质感、潜台词、"
+                   "句子层面的技巧，以及文风是否一致且经得起推敲。"
+                   "只用有效 JSON 回复。",
     },
     "genre_reader": {
-        "name": "The Genre Reader",
-        "system": "You are an avid fantasy reader who reads 50+ novels a year. "
-                   "You care about pacing, mystery, worldbuilding payoff, and whether "
-                   "you want to keep turning pages. You respond with valid JSON only.",
+        "name": "类型读者",
+        "system": "你是一位狂热的幻想小说读者，每年读 50+ 部小说。"
+                   "你在意节奏、悬念、世界观的回报，以及是否想翻下一页。"
+                   "只用有效 JSON 回复。",
     },
     "writer": {
-        "name": "The Writer",
-        "system": "You are a published fantasy author with 5 novels. "
-                   "You read as a craftsperson. You notice structure, beats, "
-                   "foreshadowing, and character arcs. You respond with valid JSON only.",
+        "name": "作家",
+        "system": "你是一位出版过 5 部小说的奇幻作家。"
+                   "你以工匠的眼光阅读。你注意结构、节拍、"
+                   "伏笔和角色弧光。只用有效 JSON 回复。",
     },
     "first_reader": {
-        "name": "The First Reader",
-        "system": "You are a thoughtful general reader. You read for the experience. "
-                   "You notice when you're moved, bored, confused. Your feedback is "
-                   "emotional and honest. You respond with valid JSON only.",
+        "name": "普通读者",
+        "system": "你是一位有思考力的普通读者。你为体验而读。"
+                   "你注意到自己被感动、无聊或困惑的时刻。"
+                   "你的反馈是感性的、诚实的。只用有效 JSON 回复。",
     },
 }
 
-READER_PROMPT = """You have just read a complete fantasy novel in summary form.
-The summaries include chapter-by-chapter events, opening and closing passages
-from each chapter, and key dialogue.
+READER_PROMPT = """你刚刚以摘要形式读完了一部完整的中文网文。
+摘要包含每章的事件、开头和结尾段落，以及关键对话。
 
 {arc_summary}
 
-Now answer these questions about the NOVEL AS A WHOLE. Be specific.
-Quote passages when you can. Name chapter numbers.
+现在回答关于整部小说的以下问题。要具体。
+尽量引用原文。指出具体的章节号。
 
-Respond with JSON:
+用 JSON 格式回复：
 {{
-  "momentum_loss": "Where does the story lose momentum? Name specific chapters.",
-  "earned_ending": "Does the ending feel earned?",
-  "cut_candidate": "Which chapter would you cut first if 10% shorter?",
-  "missing_scene": "Is there a scene the novel needs but doesn't have?",
-  "thinnest_character": "Which character feels thinnest?",
-  "best_scene": "What's the single best scene?",
-  "worst_scene": "What's the weakest scene?",
-  "would_recommend": "Would you recommend this novel? To whom?",
-  "haunts_you": "Is there a line or moment that stays with you?",
-  "next_book": "Would you read the author's next book?"
+  "momentum_loss": "故事在哪里失去节奏？指出具体的章节。",
+  "earned_ending": "结局是否有说服力？",
+  "cut_candidate": "如果要缩短 10%，先砍哪一章？",
+  "missing_scene": "小说需要但缺少的场景是什么？",
+  "thinnest_character": "哪个角色最单薄？",
+  "best_scene": "最好的一场戏是什么？",
+  "worst_scene": "最弱的一场戏是什么？",
+  "would_recommend": "你会推荐这部小说吗？给谁？",
+  "haunts_you": "有没有一句话或一个时刻让你久久难忘？",
+  "next_book": "你会读这位作者的下一本书吗？"
 }}
 """
 

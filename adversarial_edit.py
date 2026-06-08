@@ -16,42 +16,42 @@ EDIT_LOG_DIR = BASE_DIR / "edit_logs"
 EDIT_LOG_DIR.mkdir(exist_ok=True)
 
 
-EDIT_PROMPT = """You are editing a fantasy novel chapter. Your job: identify exactly what
-to cut or rewrite to make this chapter tighter, sharper, more alive.
+EDIT_PROMPT = """你正在编辑一部中文网文的章节。你的任务是找出需要
+删除或重写的部分，让章节更紧凑、更锐利、更有活力。
 
-THE CHAPTER ({word_count} words):
+章节原文（{word_count} 字）：
 {chapter_text}
 
-YOUR TASK:
-1. Find 10-20 specific passages that should be CUT or REWRITTEN.
-   For each, quote the EXACT text (minimum 10 words), explain why, and classify it.
+你的任务：
+1. 找出 10-20 处应该删除或重写的具体段落。
+   对每处引用原文（至少 10 个字），解释原因，并分类。
 
-2. Classify each cut as one of:
-   - FAT: adds nothing
-   - REDUNDANT: restates what was already shown
-   - OVER-EXPLAIN: narrator explaining what the scene demonstrated
-   - GENERIC: could appear in any novel
-   - TELL: names emotion instead of showing it
-   - STRUCTURAL: disrupts pacing
+2. 将每处修改分类为：
+   - 赘肉：没有增加任何价值
+   - 冗余：重复已经展示过的内容
+   - 过度解释：叙述者解释场景已经表明的东西
+   - 套话：任何小说都能用的通用描写
+   - 告诉：直接说出情绪而非展示
+   - 结构性问题：破坏节奏
 
-3. For REWRITE candidates, provide a specific revision.
+3. 对于需要重写的部分，提供具体的修改方案。
 
-Respond with JSON:
+用 JSON 格式回复：
 {{
   "cuts": [
     {{
-      "quote": "exact text (10+ words)",
-      "type": "FAT|REDUNDANT|OVER-EXPLAIN|GENERIC|TELL|STRUCTURAL",
-      "reason": "why this should go",
-      "action": "CUT or REWRITE",
-      "rewrite": "replacement text or null"
+      "quote": "原文（10字以上）",
+      "type": "赘肉|冗余|过度解释|套话|告诉|结构性问题",
+      "reason": "为什么要删",
+      "action": "删除或重写",
+      "rewrite": "替换文本或null"
     }}
   ],
   "total_cuttable_words": N,
-  "tightest_passage": "best 2-3 sentences",
-  "loosest_passage": "worst 2-3 sentences",
+  "tightest_passage": "最好的2-3句话",
+  "loosest_passage": "最差的2-3句话",
   "overall_fat_percentage": N,
-  "one_sentence_verdict": "what works and what drags it down"
+  "one_sentence_verdict": "哪里好哪里拖后腿"
 }}
 """
 

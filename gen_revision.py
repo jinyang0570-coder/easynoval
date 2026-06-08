@@ -32,48 +32,48 @@ def main():
     old_path = BASE_DIR / "chapters" / f"ch_{ch_num:02d}.md"
     old_text = old_path.read_text(encoding="utf-8") if old_path.exists() else "(no existing draft)"
 
-    prompt = f"""Rewrite Chapter {ch_num}.
+    prompt = f"""重写第 {ch_num} 章。
 
-REVISION BRIEF (follow this exactly):
+修改要求（严格遵循）：
 {brief}
 
-VOICE DEFINITION:
+文风定义：
 {voice}
 
-CHARACTER REGISTRY:
+角色设定：
 {characters}
 
-WORLD BIBLE:
+世界观设定：
 {world}
 
-PREVIOUS CHAPTER ENDING (maintain continuity):
+上一章结尾（保持连贯）：
 {prev_tail}
 
-NEXT CHAPTER OPENING (end so this flows into it):
+下一章开头（结尾要能衔接）：
 {next_head}
 
-THE EXISTING DRAFT (use as raw material -- keep what works, cut what doesn't):
+现有草稿（作为素材——保留好的，删除差的）：
 {old_text}
 
-ANTI-PATTERN RULES:
-- NO triadic sensory lists (X. Y. Z.)
-- NO "He did not [verb]" more than once
-- NO "He thought about [X]" constructions
-- NO "the way [X] did [Y]" more than twice
-- NO "not X, but Y" formula in narration
-- NO over-explaining after showing
-- MAX 2 section breaks
-- At least one moment that genuinely surprises
-- 70%+ in-scene (dialogue and action, not summary)
-- Dialogue should sound like speech, not prose
+反模式规则：
+- 禁止三联感官列表（X. Y. Z.）
+- "他没有[动词]"句式最多一次
+- 禁止"他想着[X]"结构
+- "像[X]那样[Y]"最多两次
+- 叙事中禁止"不是X，而是Y"公式
+- 展示之后不要过度解释
+- 最多 2 处分节
+- 至少有一个真正让人意外的时刻
+- 70%+ 在场景中（对话和行动，而非概述）
+- 对话要像人说的话，不要像书面语
 
-Write the FULL revised chapter now."""
+现在写出完整的修改后章节。"""
 
-    print(f"Rewriting Chapter {ch_num}...", file=sys.stderr)
+    print(f"正在重写第 {ch_num} 章...", file=sys.stderr)
     result = call_writer(prompt, max_tokens=4000, temperature=0.8,
-                         system="You are rewriting a fantasy novel chapter based on a specific revision brief. "
-                                 "You follow the brief exactly. You preserve the voice, world, and characters. "
-                                 "You write the FULL chapter. Do not truncate or summarize.")
+                         system="你是一位中文网文作家，正在根据修改要求重写小说章节。"
+                                 "你严格遵循修改要求。你保持文风、世界和角色的一致性。"
+                                 "你写出完整的章节。不要截断或概括。")
 
     out_path = BASE_DIR / "chapters" / f"ch_{ch_num:02d}.md"
     out_path.write_text(result, encoding="utf-8")

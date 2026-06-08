@@ -53,27 +53,27 @@ def parse_json(text):
         return json.loads(text[start:], strict=False)
 
 
-COMPARE_PROMPT = """Compare these two chapters from the same fantasy novel.
-Both are first drafts. Pick the BETTER one. You MUST pick a winner -- no ties.
+COMPARE_PROMPT = """比较同一部中文网文中的两章。
+两者都是初稿。选出更好的一章——必须选一个，不能平局。
 
-CHAPTER A (Ch {ch_a}):
+第 A 章（第 {ch_a} 章）：
 {text_a}
 
-CHAPTER B (Ch {ch_b}):
+第 B 章（第 {ch_b} 章）：
 {text_b}
 
-Compare on: sharper prose, better dialogue, genuine tension, reader trust, fewer AI patterns.
+比较维度：文笔更锐利、对话更好、真正的张力、信任读者、更少 AI 模式。
 
-Respond with JSON:
+用 JSON 格式回复：
 {{
-  "winner": "A" or "B",
+  "winner": "A" 或 "B",
   "winner_chapter": N,
-  "margin": "clear" or "slight" or "razor-thin",
-  "decisive_moment": "quote the passage that tipped it",
-  "winner_strength": "what the winner does best",
-  "loser_weakness": "what drags the loser down",
-  "best_sentence_a": "quote from A",
-  "best_sentence_b": "quote from B"
+  "margin": "明显" 或 "轻微" 或 "毫厘之间",
+  "decisive_moment": "引用决定胜负的段落",
+  "winner_strength": "胜者最出色之处",
+  "loser_weakness": "败者被拖后腿的原因",
+  "best_sentence_a": "引用 A 中的最佳句子",
+  "best_sentence_b": "引用 B 中的最佳句子"
 }}
 """
 
@@ -91,8 +91,8 @@ def compare(ch_a, ch_b):
 
     prompt = COMPARE_PROMPT.format(ch_a=ch_a, ch_b=ch_b, text_a=text_a, text_b=text_b)
     raw = call_judge(prompt, max_tokens=4000,
-                     system="You are a literary editor comparing two chapters. "
-                            "You pick the better one. No ties. Respond with valid JSON.")
+                     system="你是一位比较两章小说的文学编辑。"
+                            "你选出更好的一章。不能平局。用有效 JSON 回复。")
     result = parse_json(raw)
     result["ch_a"] = ch_a
     result["ch_b"] = ch_b
